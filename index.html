@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>doctex｜免費線上 LaTeX 文書編輯器</title>
+<meta name="description" content="doctex：免費、免註冊的線上文書編輯器。像 Word 一樣直接在紙上打字，底層自動產生 LaTeX，適合老師編寫數學、理化講義與考卷：公式、化學式、選擇題、題組、選填格、繪圖元件庫，可匯出 PDF、Word 與 XeLaTeX。">
+<meta name="theme-color" content="#1f7ae0">
+<meta name="application-name" content="doctex">
+<meta name="apple-mobile-web-app-title" content="doctex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="doctex">
+<meta property="og:title" content="doctex｜免費線上 LaTeX 文書編輯器">
+<meta property="og:description" content="像 Word 一樣編輯，底層是 LaTeX。數學、理化講義與考卷一次搞定：公式、選擇題、題組、繪圖元件庫，匯出 PDF／Word／XeLaTeX。">
+<meta property="og:url" content="https://suuuuuhaooooo.github.io/doctex/">
+<meta property="og:image" content="https://suuuuuhaooooo.github.io/doctex/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="doctex｜免費線上 LaTeX 文書編輯器">
+<meta name="twitter:description" content="像 Word 一樣編輯，底層是 LaTeX。數學、理化講義與考卷一次搞定。">
+<meta name="twitter:image" content="https://suuuuuhaooooo.github.io/doctex/og.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="180x180" href="assets/logo-180.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:search" content="doctex：在瀏覽器裡運作的文書編輯器，操作方式像網頁版文件軟體，介面是半透明的液態玻璃風格：浮在彩色背景上的工具列與白色 A4 紙張。可直接在紙上打字、插入公式、化學式、選擇題、填空、表格、圖片、重點框，內建繪圖工具與理化元件庫（電路、斜面、透鏡、燒杯），可上傳自己的字型，底層即時產生 LaTeX 與 TikZ 原始碼並下載成 XeLaTeX 專案。資料只存在使用者自己的瀏覽器。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" crossorigin="anonymous" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.29/dist/katex.min.css">
+<link rel="stylesheet" href="assets/doctex.css">
+</head>
+<body>
+<div id="splash" role="status" aria-label="doctex 載入中">
+  <div class="spc">
+    <div class="splw"><img class="spl" src="assets/logo-180.png" alt="" width="104" height="104"><i class="spsh"></i></div>
+    <div class="spn">doc<b>tex</b></div>
+    <div class="spt">正在準備編輯器…</div>
+    <div class="spb"><i></i></div>
+  </div>
+</div>
+<style>
+#splash{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(60vw 50vh at 8% 6%,light-dark(#bcd4ff,#1d3a78),transparent 70%),radial-gradient(50vw 45vh at 92% 10%,light-dark(#f6cfe6,#5a2350),transparent 70%),light-dark(#eef2fb,#12141b);transition:opacity .5s ease,visibility .5s}
+#splash.done{opacity:0;visibility:hidden;pointer-events:none}
+.spc{display:flex;flex-direction:column;align-items:center;gap:14px;padding:34px 46px;border-radius:30px;background:light-dark(rgba(255,255,255,.55),rgba(38,40,48,.55));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14));box-shadow:0 20px 60px rgba(30,50,110,.18)}
+.splw{position:relative;width:104px;height:104px;animation:spbob 2.2s ease-in-out infinite}
+.spl{width:104px;height:104px;display:block;filter:drop-shadow(0 12px 22px rgba(30,90,220,.3))}
+.spsh{position:absolute;inset:0;-webkit-mask:url(assets/logo-180.png) center/contain no-repeat;mask:url(assets/logo-180.png) center/contain no-repeat;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) 0 0/250% 100%;animation:spshine 2.2s ease-in-out infinite}
+@keyframes spbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes spshine{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+.spn{font:600 30px/1 Georgia,'Times New Roman',serif;letter-spacing:.02em;color:light-dark(#1d1d1f,#f2f2f4)}.spn b{color:#1f7ae0;font-weight:600}
+.spt{font:13px "Noto Sans TC",system-ui,sans-serif;color:light-dark(#5b6170,#a7acb8)}
+.spb{width:160px;height:4px;border-radius:9px;background:light-dark(rgba(47,79,216,.12),rgba(255,255,255,.12));overflow:hidden}.spb i{display:block;width:40%;height:100%;border-radius:9px;background:linear-gradient(90deg,#5aa0ff,#2f4fd8);animation:spbar 1.2s ease-in-out infinite}
+@keyframes spbar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){.splw,.spsh{animation:none}}
+</style>
+<script>setTimeout(()=>document.getElementById('splash')?.classList.add('done'),12000)</script>
+
+<header id="hdr" class="glass">
+  <div id="top">
+    <img id="logo" src="assets/logo-64.png" srcset="assets/logo-64.png 1x, assets/logo-180.png 3x" alt="" width="36" height="36">
+    <div id="tt">
+      <input id="title" value="未命名文件" aria-label="文件標題">
+      <nav id="menus">
+        <button class="mb" data-menu="file">檔案</button>
+        <button class="mb" data-menu="edit">編輯</button>
+        <button class="mb" data-menu="view">檢視</button>
+        <button class="mb" data-menu="ins">插入</button>
+        <button class="mb" data-menu="fmt">格式</button>
+        <button class="mb" data-act="layout">版面與字型</button>
+        <button class="mb" data-act="help">說明</button>
+      </nav>
+    </div>
+    <span id="st">儲存在這個瀏覽器</span>
+    <button class="gbtn ic" id="tbTog" data-act="tbtog" title="收合／展開工具列（Ctrl+Shift+H）" aria-label="收合工具列"><svg viewBox="0 0 24 24"><path d="M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z"/></svg></button>
+    <button class="gbtn ic" id="focusBtn" data-act="focus" title="專注模式：隱藏整個工作列" aria-label="專注模式"><svg viewBox="0 0 24 24"><path d="M5 9V5h4V3H3v6zm10-6v2h4v4h2V3zM5 15H3v6h6v-2H5zm14 4h-4v2h6v-6h-2z"/></svg></button>
+    <button class="gbtn" id="texBtn" data-act="tex">LaTeX</button>
+    <button class="pill" data-act="zip">下載 .zip</button>
+  </div>
+  <div id="tbw"><button class="tbs l" data-sc="-1" aria-label="工具列往左捲" tabindex="-1">‹</button><button class="tbs r" data-sc="1" aria-label="工具列往右捲" tabindex="-1">›</button>
+  <div id="tb" role="toolbar" aria-label="工具列">
+    <button class="tbb" data-act="undo" title="復原 (Ctrl+Z)" aria-label="復原"><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62A7.95 7.95 0 0 1 12.5 10.5c3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+    <button class="tbb" data-act="redo" title="取消復原 (Ctrl+Y)" aria-label="取消復原"><svg viewBox="0 0 24 24"><path d="M18.4 10.6A10.4 10.4 0 0 0 11.5 8C6.85 8 2.92 11.03 1.54 15.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7z"/></svg></button>
+    <button class="tbb" data-act="find" title="尋找與取代 (Ctrl+F)" aria-label="尋找與取代"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg></button>
+    <span class="sep"></span>
+    <select id="zoomSel" title="縮放" aria-label="縮放"><option value="fit">符合寬度</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="flow">手機排版</option></select>
+    <span class="sep"></span>
+    <select id="styleSel" title="段落樣式" aria-label="段落樣式"><option value="p">內文</option><option value="h1">標題 1</option><option value="h2">標題 2</option><option value="h3">標題 3</option></select>
+    <select id="ffSel" title="字型" aria-label="字型"></select>
+    <select id="fxSel" title="文字效果" aria-label="文字效果"><option value="">效果</option><option value="dot">著重號</option><option value="wave">波浪線</option><option value="dbl">雙底線</option><option value="strike">刪除線</option><option value="box">字框</option><option value="shade">灰底</option><option value="x">清除效果</option></select>
+    <select id="fsSel" title="字級" aria-label="字級"><option value="">字級</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="10.5">10.5</option><option value="11">11</option><option value="12">12</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option><option value="28">28</option><option value="36">36</option><option value="x">預設字級</option></select>
+    <span class="sep"></span>
+    <button class="tbb" data-cmd="bold" title="粗體 (Ctrl+B)"><b>B</b></button>
+    <button class="tbb" data-cmd="italic" title="斜體 (Ctrl+I)"><i style="font-family:serif">I</i></button>
+    <button class="tbb" data-cmd="underline" title="底線 (Ctrl+U)"><u>U</u></button>
+    <button class="tbb" data-cmd="superscript" title="上標">x<sup>2</sup></button>
+    <button class="tbb" data-cmd="subscript" title="下標">x<sub>2</sub></button>
+    <button class="tbb" data-color="#1d1d1f" title="黑色文字" aria-label="黑色文字"><span class="sw" style="background:#1d1d1f"></span></button>
+    <button class="tbb" data-color="#c62828" title="紅色文字" aria-label="紅色文字"><span class="sw" style="background:#c62828"></span></button>
+    <button class="tbb" data-color="#1565c0" title="藍色文字" aria-label="藍色文字"><span class="sw" style="background:#1565c0"></span></button>
+    <button class="tbb" data-hl="y" title="螢光筆（黃）" aria-label="黃色螢光筆"><span class="hlic" style="background:#fff176"></span></button>
+    <button class="tbb" data-hl="g" title="螢光筆（綠）" aria-label="綠色螢光筆"><span class="hlic" style="background:#c8f7c5"></span></button>
+    <button class="tbb" data-hl="p" title="螢光筆（粉紅）" aria-label="粉紅色螢光筆"><span class="hlic" style="background:#ffd6e7"></span></button>
+    <button class="tbb" data-hl="" title="清除螢光筆" aria-label="清除螢光筆"><span class="hlic" style="background:linear-gradient(135deg,#fff 44%,#d93025 46%,#d93025 54%,#fff 56%)"></span></button>
+    <button class="tbb" id="fpBtn" data-act="painter" title="格式刷：先選取有格式的文字，按這裡，再選取要套用的文字" aria-label="格式刷"><svg viewBox="0 0 24 24"><path d="M18 4V3a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6h1v4H9v11a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-9h8V4z"/></svg></button>
+    <span class="sep"></span>
+    <button class="tbb" data-align="l" title="靠左對齊" aria-label="靠左對齊"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm0 4h12v2H3zm0 4h18v2H3zm0 4h12v2H3z"/></svg></button>
+    <button class="tbb" data-align="c" title="置中" aria-label="置中"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm3 4h12v2H6zm-3 4h18v2H3zm3 4h12v2H6z"/></svg></button>
+    <button class="tbb" data-align="r" title="靠右對齊" aria-label="靠右對齊"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm6 4h12v2H9zm-6 4h18v2H3zm6 4h12v2H9z"/></svg></button>
+    <button class="tbb" data-cmd="insertUnorderedList" title="項目符號" aria-label="項目符號"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="17" r="1.6"/><path d="M9 6h12v2H9zm0 5h12v2H9zm0 5h12v2H9z"/></svg></button>
+    <button class="tbb" data-cmd="insertOrderedList" title="編號清單" aria-label="編號清單"><svg viewBox="0 0 24 24"><path d="M3 5h2v4H4V6H3zm0 7.5h3V14H4.6L6 15.8V17H3v-1h1.6L3 14.2zM9 6h12v2H9zm0 5h12v2H9zm0 5h12v2H9z"/></svg></button>
+    <button class="tbb" data-act="indm" title="減少縮排" aria-label="減少縮排"><svg viewBox="0 0 24 24"><path d="M3 4h18v2H3zm8 4h10v2H11zm0 4h10v2H11zm0 4h10v2H11zM3 20h18v-2H3zM7 8v8l-4-4z"/></svg></button>
+    <button class="tbb" data-act="indp" title="增加縮排" aria-label="增加縮排"><svg viewBox="0 0 24 24"><path d="M3 4h18v2H3zm8 4h10v2H11zm0 4h10v2H11zm0 4h10v2H11zM3 20h18v-2H3zM3 8v8l4-4z"/></svg></button>
+    <select id="lsSel" title="行距" aria-label="行距"><option value="">行距</option><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">2.0</option><option value="2.5">2.5</option><option value="x">預設行距</option></select>
+    <span class="sep"></span>
+    <button class="tbb" data-act="math" title="插入行內公式 (Ctrl+M，或直接輸入 $…$)"><span style="font-family:KaTeX_Main,serif;font-style:italic;font-size:16px">f(x)</span></button>
+    <button class="tbb" data-act="chem" title="插入化學式"><span style="font-family:KaTeX_Main,serif">H<sub>2</sub>O</span></button>
+    <button class="tbb" data-act="add" data-t="eq" title="獨立公式"><span style="font-family:KaTeX_Main,serif;font-size:16px">Σ</span></button>
+    <button class="tbb" data-act="blank" title="插入填空格">填空</button>
+    <button class="tbb" data-act="sym" title="特殊符號">※</button>
+    <span class="sep"></span>
+    <button class="tbb" data-act="add" data-t="fig" title="插入繪圖（電路、力學、光學元件庫）"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>繪圖</button>
+    <button class="tbb" data-act="add" data-t="mc" title="插入選擇題">選擇題</button>
+    <button class="tbb" data-act="add" data-t="sq" title="插入非選題">非選題</button>
+    <button class="tbb" data-act="add" data-t="tf" title="插入是非題">是非</button>
+    <button class="tbb" data-act="add" data-t="grp" title="插入題組">題組</button>
+    <button class="tbb" data-act="sf" title="在游標位置插入選填格（自動編號 ⑫⑬…）">選填格</button>
+    <button class="tbb" data-act="add" data-t="tbl" title="插入表格" aria-label="插入表格"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zm2 2v3h6V6zm8 0v3h6V6zM5 11v3h6v-3zm8 0v3h6v-3zM5 16v2h6v-2zm8 0v2h6v-2z"/></svg></button>
+    <button class="tbb" data-act="img" title="插入圖片" aria-label="插入圖片"><svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z"/></svg></button>
+    <button class="tbb" data-act="add" data-t="note" title="插入重點框">重點框</button>
+    <button class="tbb" data-act="add" data-t="raw" title="插入 LaTeX 原始碼區塊">TikZ</button>
+    <button class="tbb" data-act="add" data-t="pb" title="分頁">分頁</button>
+    <span class="sep"></span>
+    <button class="tbb" data-act="fn" title="插入註腳">註腳</button>
+    <button class="tbb" data-act="xref" title="交互參照">參照</button>
+    <button class="tbb" data-act="add" data-t="tbox" title="文字方塊">文字方塊</button>
+    <button class="tbb" data-act="add" data-t="toc" title="目錄">目錄</button>
+    <span class="sep"></span>
+    <button class="tbb" data-act="comment" title="對選取的文字加註解">註解</button>
+    <button class="tbb" id="trkBtn" data-act="track" title="追蹤修訂：開啟後，新增的字會標綠色底線、刪除的字會加刪除線">追蹤修訂</button>
+    <button class="tbb" data-act="review" title="註解與修訂面板">審閱</button>
+  </div>
+  </div>
+  <div id="ctx" aria-live="polite"></div>
+</header>
+<button id="fab" class="glass" data-act="focus" title="顯示工作列">☰ 顯示工作列</button>
+
+<div id="ws"><div id="pages"></div></div>
+<aside id="outl" class="side glass" aria-label="文件大綱"><header><b>文件大綱</b><button class="cb" data-act="outline">關閉</button></header><div id="olist"></div></aside>
+<aside id="texp" class="side glass" aria-label="LaTeX 原始碼"><header><b>LaTeX 原始碼（隨文件即時更新）</b><button class="cb" data-act="copy">複製</button><button class="cb" data-act="tex">關閉</button></header><pre id="texCode"></pre></aside>
+<aside id="rvp" class="side glass" aria-label="註解與修訂"><header><b>審閱</b><button class="cb" data-act="review">關閉</button></header>
+  <div class="rvb"><div class="seg" id="rvseg"><button data-rv="c" class="on">註解</button><button data-rv="t">修訂</button></div>
+  <div class="row2"><label for="rvname">你的名字</label><input type="text" id="rvname" placeholder="例如：蘇老師"></div>
+  <div id="rvc"></div><div id="rvt" hidden></div></div></aside>
+<footer id="bar" class="glass"><span class="brand">doctex</span><span id="pgc">1 頁</span><span id="wc">0 字</span></footer>
+
+<div class="menu glass" id="m-file">
+  <button class="mi" data-act="new">新文件</button>
+  <button class="mi" data-act="tpl">從範本新增…</button>
+  <button class="mi" data-act="open">我的文件…</button>
+  <button class="mi" data-act="saveas">建立副本</button>
+  <button class="mi" data-act="savetpl">把這份文件存成我的範本</button>
+  <div class="mhr"></div>
+  <button class="mi" data-act="zip">下載 LaTeX 專案（.zip）</button>
+  <button class="mi" data-act="copy">複製 LaTeX 原始碼</button>
+  <button class="mi" data-act="docx">下載 Word 檔（.docx）</button>
+  <button class="mi" data-act="print">輸出 PDF（列印／另存 PDF）</button>
+  <button class="mi" data-act="rpdf">下載 PDF（圖片式）</button>
+  <div class="mhr"></div>
+  <button class="mi" data-act="idocx">匯入 Word 檔（.docx）…</button>
+  <button class="mi" data-act="json">匯出完整備份（.json）</button>
+  <button class="mi" data-act="import">匯入備份（.json）…</button>
+  <button class="mi" data-act="itex">匯入 LaTeX（.tex／.zip）接著編輯…</button>
+</div>
+<div class="menu glass" id="m-edit">
+  <button class="mi" data-act="undo">復原<kbd>Ctrl+Z</kbd></button>
+  <button class="mi" data-act="redo">取消復原<kbd>Ctrl+Y</kbd></button>
+  <button class="mi" data-act="find">尋找與取代<kbd>Ctrl+F</kbd></button>
+  <div class="mhr"></div>
+  <button class="mi" data-act="up">區塊上移<kbd>Alt+↑</kbd></button>
+  <button class="mi" data-act="down">區塊下移<kbd>Alt+↓</kbd></button>
+  <button class="mi" data-act="dup">複製區塊</button>
+  <button class="mi" data-act="del">刪除區塊</button>
+</div>
+<div class="menu glass" id="m-view">
+  <button class="mi ck" id="ck-out" data-act="outline">文件大綱</button>
+  <button class="mi ck" id="ck-tex" data-act="tex">LaTeX 原始碼</button>
+  <button class="mi ck" id="ck-ans" data-act="ans">教師版（顯示答案與詳解）</button>
+  <button class="mi ck" id="ck-flow" data-act="flow">手機排版（不分頁）</button>
+  <button class="mi ck" id="ck-tbc" data-act="tbtog">收合工具列<kbd>Ctrl+Shift+H</kbd></button>
+  <button class="mi ck" id="ck-focus" data-act="focus">專注模式（隱藏整個工作列）</button>
+  <div class="mhr"></div>
+  <button class="mi ck" id="ck-rv" data-act="review">註解與修訂面板</button>
+  <button class="mi ck" id="ck-trk" data-act="track">追蹤修訂（建議模式）</button>
+</div>
+<div class="menu glass" id="m-ins">
+  <button class="mi" data-act="add" data-t="p">段落</button>
+  <button class="mi" data-act="math">行內公式<kbd>Ctrl+M</kbd></button>
+  <button class="mi" data-act="chem">化學式</button>
+  <button class="mi" data-act="add" data-t="eq">獨立公式</button>
+  <button class="mi" data-act="blank">填空格</button>
+  <button class="mi" data-act="sym">特殊符號…</button>
+  <button class="mi" data-act="fn">註腳</button>
+  <button class="mi" data-act="xref">交互參照…</button>
+  <button class="mi" data-act="comment">註解</button>
+  <div class="mhr"></div>
+  <button class="mi" data-act="add" data-t="toc">目錄</button>
+  <button class="mi" data-act="add" data-t="tbox">文字方塊</button>
+  <button class="mi" data-act="add" data-t="fig">繪圖（電路、力學、光學元件庫）</button>
+  <button class="mi" data-act="add" data-t="mc">選擇題</button>
+  <button class="mi" data-act="add" data-t="sq">非選題（計算、問答）</button>
+  <button class="mi" data-act="add" data-t="tf">是非題</button>
+  <button class="mi" data-act="add" data-t="grp">題組（自動標「回答第 X～Y 題」）</button>
+  <button class="mi" data-act="sf">選填格 ⑫</button>
+  <button class="mi" data-act="add" data-t="akt">答案表（自動整理選擇題答案）</button>
+  <div class="mhr"></div>
+  <button class="mi" data-act="add" data-t="tbl">表格</button>
+  <button class="mi" data-act="img">圖片…</button>
+  <button class="mi" data-act="add" data-t="note">重點框</button>
+  <button class="mi" data-act="add" data-t="raw">LaTeX 原始碼區塊（TikZ 等）</button>
+  <button class="mi" data-act="add" data-t="pb">分頁符號</button>
+  <button class="mi" data-act="add" data-t="cb">換欄符號（雙欄時跳到下一欄）</button>
+  <button class="mi" data-act="add" data-t="sec">分節符號（可換成橫向或雙欄）</button>
+</div>
+<div class="menu glass" id="m-fmt">
+  <button class="mi" data-cmd="bold">粗體<kbd>Ctrl+B</kbd></button>
+  <button class="mi" data-cmd="italic">斜體<kbd>Ctrl+I</kbd></button>
+  <button class="mi" data-cmd="underline">底線<kbd>Ctrl+U</kbd></button>
+  <button class="mi" data-cmd="superscript">上標</button>
+  <button class="mi" data-cmd="subscript">下標</button>
+  <button class="mi" data-act="clearfmt">清除格式</button>
+  <button class="mi" data-act="painter">格式刷</button>
+  <div class="mhr"></div>
+  <button class="mi" data-act="para">段落設定…</button>
+  <button class="mi" data-act="styles">樣式設定…</button>
+  <div class="mhr"></div>
+  <button class="mi" data-style="p">內文</button>
+  <button class="mi" data-style="h1">標題 1</button>
+  <button class="mi" data-style="h2">標題 2</button>
+  <button class="mi" data-style="h3">標題 3</button>
+</div>
+
+<div class="ov" id="ov-math"><div class="dlg glass" role="dialog" aria-label="公式">
+  <div class="seg" id="mseg"><button data-mt="m" class="on">數學公式</button><button data-mt="c">化學式</button></div>
+  <div id="mpane">
+    <div id="mfHost"></div>
+    <div class="pal" id="pal"></div>
+    <div class="row"><label for="mtex">LaTeX</label><input type="text" id="mtex" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
+    <div class="prev" id="mprev"></div>
+  </div>
+  <div id="cpane" hidden>
+    <div class="row"><label for="ctex">化學式</label><input type="text" id="ctex" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="例如 2H2 + O2 -> 2H2O"></div>
+    <p class="hint">直接輸入，數字會自動變成下標。-&gt; 是箭頭、&lt;=&gt; 是可逆、^2+ 是離子電荷，(s)(l)(g)(aq) 是狀態。</p>
+    <div class="prev" id="cprev"></div>
+  </div>
+  <div class="err" id="merr"></div>
+  <div class="acts"><button class="gbtn" id="mdel" hidden>刪除</button><button class="gbtn" data-close>取消</button><button class="pill" id="mok">確定</button></div>
+</div></div>
+
+<div class="ov" id="ov-blank"><div class="dlg glass" role="dialog" aria-label="填空格">
+  <h2>填空格</h2>
+  <div class="row"><label for="bw">長度</label><input type="number" id="bw" min="1" max="20" step="0.5" value="4"><span>個字寬</span></div>
+  <div class="row"><label for="ba">答案</label><input type="text" id="ba" placeholder="只在教師版顯示（可留白）"></div>
+  <div class="acts"><button class="gbtn" id="bdel" hidden>刪除</button><button class="gbtn" data-close>取消</button><button class="pill" id="bok">確定</button></div>
+</div></div>
+
+<div class="ov" id="ov-sym"><div class="dlg glass" role="dialog" aria-label="特殊符號">
+  <h2>特殊符號</h2>
+  <div class="pal" id="syms"></div>
+  <p class="hint">點一下就插入到游標位置。數學符號請用公式（f(x)）輸入，排版會比較正確。</p>
+  <div class="acts"><button class="gbtn" data-close>關閉</button></div>
+</div></div>
+
+<div class="ov" id="ov-find"><div class="dlg glass" role="dialog" aria-label="尋找與取代">
+  <h2>尋找與取代</h2>
+  <div class="row"><label for="fq">尋找</label><input type="text" id="fq" autocomplete="off"></div>
+  <div class="row"><label for="fr">取代為</label><input type="text" id="fr" autocomplete="off"></div>
+  <p class="hint" id="fcount">輸入文字開始尋找（公式內的文字不會被取代）</p>
+  <div class="acts"><button class="gbtn" id="fprev">上一個</button><button class="gbtn" id="fnext">下一個</button><button class="gbtn" id="fone">取代</button><button class="pill" id="fall">全部取代</button><button class="gbtn" data-close>關閉</button></div>
+</div></div>
+
+<div class="ov" id="ov-layout"><div class="dlg glass wide" role="dialog" aria-label="版面與字型">
+  <h2>版面與字型</h2>
+  <div class="seg tabs" id="ltabs"><button data-lt="pg" class="on">版面</button><button data-lt="hf">頁首頁尾</button><button data-lt="ft">字型</button><button data-lt="q">題目與詳解</button><button data-lt="wm">浮水印與側標</button></div>
+  <div class="lt on" data-lt="pg">
+  <div class="row"><label>紙張</label><select data-k="paper"><option value="a4">A4（21 × 29.7 cm）</option><option value="b4">B4（25.7 × 36.4 cm）</option><option value="b5">B5（18.2 × 25.7 cm）</option><option value="a5">A5（14.8 × 21 cm）</option><option value="a3">A3（29.7 × 42 cm）</option><option value="16k">16 開（19.5 × 27 cm）</option><option value="8k">8 開（27 × 39 cm）</option><option value="custom">自訂尺寸…</option></select></div>
+  <div class="row n4" id="lcustom"><label>寬</label><input type="number" data-k="pw" min="80" max="600" step="1"><span class="u">mm</span><label>高</label><input type="number" data-k="ph" min="80" max="900" step="1"><span class="u">mm</span></div>
+  <div class="row"><label>方向</label><select data-k="orient"><option value="p">直向</option><option value="l">橫向</option></select><label>欄數</label><select data-k="cols" data-n="1"><option value="1">單欄</option><option value="2">雙欄</option><option value="3">三欄</option></select><label><input type="checkbox" data-k="colrule"> 分欄線</label></div>
+  <h3>邊界</h3>
+  <div class="row n4"><label>上</label><input type="number" data-k="mg.t" min="0" max="80" step="1"><span class="u">mm</span><label>下</label><input type="number" data-k="mg.b" min="0" max="80" step="1"><span class="u">mm</span></div>
+  <div class="row n4"><label>左</label><input type="number" data-k="mg.l" min="0" max="80" step="1"><span class="u">mm</span><label>右</label><input type="number" data-k="mg.r" min="0" max="80" step="1"><span class="u">mm</span></div>
+  <div class="row n4"><label>裝訂邊</label><input type="number" data-k="gut" min="0" max="40" step="1"><span class="u">mm</span><label><input type="checkbox" data-k="mirror"> 奇偶頁左右對稱（雙面印刷）</label></div>
+  <h3>內文</h3>
+  <div class="row"><label>內文字級</label><select data-k="size" data-n="1"><option value="9">9 pt</option><option value="10">10 pt</option><option value="10.5">10.5 pt</option><option value="11">11 pt</option><option value="12">12 pt</option><option value="14">14 pt</option></select><label>行距</label><select data-k="spread" data-n="1"><option value="1.15">緊密</option><option value="1.3">標準</option><option value="1.5">寬鬆</option><option value="1.8">加寬</option></select></div>
+  <div class="row"><label>公式編號</label><select data-k="eqfmt"><option value="n">(1)、(2)…</option><option value="chap">依標題 1 分章 (1-1)</option></select><label>圖表編號</label><select data-k="capfmt"><option value="n">圖 1、表 1</option><option value="cn">圖（一）、表（一）</option><option value="chap">圖 1-1（依標題 1 分章）</option></select></div>
+  </div>
+  <div class="lt" data-lt="hf">
+  <p class="hint">可以用 {頁碼}、{總頁數}、{標題}、{換行}，例如「第 {頁碼} 頁／共 {總頁數} 頁」。</p>
+  <div class="row"><label id="hfLab1">頁首</label><input type="text" data-k="hd.l" placeholder="左"><input type="text" data-k="hd.c" placeholder="中"><input type="text" data-k="hd.r" placeholder="右"></div>
+  <div class="row"><label id="hfLab2">頁尾</label><input type="text" data-k="ft.l" placeholder="左"><input type="text" data-k="ft.c" placeholder="中"><input type="text" data-k="ft.r" placeholder="右"></div>
+  <div class="row"><label><input type="checkbox" data-k="eo"> 偶數頁另外設定</label></div>
+  <div id="leo"><div class="row"><label>偶數頁首</label><input type="text" data-k="hde.l" placeholder="左"><input type="text" data-k="hde.c" placeholder="中"><input type="text" data-k="hde.r" placeholder="右"></div>
+  <div class="row"><label>偶數頁尾</label><input type="text" data-k="fte.l" placeholder="左"><input type="text" data-k="fte.c" placeholder="中"><input type="text" data-k="fte.r" placeholder="右"></div></div>
+  <div class="row"><label>頁首線</label><select data-k="hls"><option value="none">無</option><option value="thin">細線</option><option value="thick">粗線</option><option value="double">雙線</option></select><label>頁尾線</label><select data-k="fls"><option value="none">無</option><option value="thin">細線</option><option value="thick">粗線</option><option value="double">雙線</option></select></div>
+  <div class="row"><label>字級</label><select data-k="hfs" data-n="1"><option value="0">自動（內文 8 成）</option><option value="8">8 pt</option><option value="9">9 pt</option><option value="10">10 pt</option><option value="10.5">10.5 pt</option><option value="11">11 pt</option><option value="12">12 pt</option><option value="14">14 pt</option></select><label><input type="checkbox" data-k="hshade"> 頁首中間加灰底</label><label><input type="checkbox" data-k="hbold"> 頁首文字加粗</label></div>
+  <div class="row n4"><label>頁首到內文</label><input type="number" data-k="hgap" min="0" max="30" step="0.5"><span class="u">mm</span><label>內文到頁尾</label><input type="number" data-k="fgap" min="0" max="30" step="0.5"><span class="u">mm</span></div>
+  <div class="row n4"><label>起始頁碼</label><input type="number" data-k="pstart" min="0" max="999" step="1"><span class="u"></span><label><input type="checkbox" data-k="first"> 第一頁不顯示頁首頁尾</label></div>
+  <div class="row"><span id="logoInfo" class="hint" style="margin:0">頁首 logo：未設定</span><button class="cb" data-act="aux" data-k="logo">上傳 logo…</button><button class="cb" data-act="auxdel" data-k="logo">移除</button></div>
+  </div>
+  <div class="lt" data-lt="ft">
+  <div class="row"><label for="s-font">中文字型</label><select id="s-font" data-k="font"></select></div>
+  <div class="row"><label for="s-latin">英文字母</label><select id="s-latin" data-k="latin"></select></div>
+  <h3>指定某類字元用另一種字型</h3>
+  <div class="row"><label for="s-fdig">數字 0–9</label><select id="s-fdig" data-k="fc.dig"></select></div>
+  <div class="row"><label for="s-fpun">全形標點</label><select id="s-fpun" data-k="fc.pun"></select></div>
+  <div class="row"><label for="s-fbpm">注音符號</label><select id="s-fbpm" data-k="fc.bpm"></select></div>
+  <div class="row"><label for="s-fcus">自訂字元</label><select id="s-fcus" data-k="fc.cus"></select></div>
+  <div class="row"><input type="text" id="s-fcuc" data-k="fcuc" placeholder="輸入要套用的字，例如：①②③④⑤ 甲乙丙丁"></div>
+  <p class="hint">Google 開源字型免費可商用，預覽會自動從網路載入；下載 .zip 時會一起打包字型檔，用 XeLaTeX 編譯就是同一套字型。注音字型（字咍注音楷等）會在每個國字旁自動標上注音。上傳的 .ttf／.otf 字型存在這個瀏覽器裡。標楷體是 Windows 內建字型，Overleaf 上沒有，建議改用上傳或開源字型。</p>
+  <ul class="dl" id="ffonts"></ul>
+  <div class="row"><button class="gbtn" data-act="font">上傳字型…</button></div>
+  </div>
+  <div class="lt" data-lt="q">
+  <div class="row"><label>題號</label><select data-k="qfmt"><option value="d">1.　2.　3.</option><option value="c">1、2、3、</option><option value="p">(1)　(2)　(3)</option><option value="r">1)　2)　3)</option></select><label>起始</label><input type="number" data-k="qstart" min="0" max="999" step="1"><span class="u"></span></div>
+  <div class="row"><label>選項標號</label><select data-k="olab"><option value="A">(A)(B)(C)(D)</option><option value="a">(a)(b)(c)(d)</option><option value="cA">ⒶⒷⒸⒹ</option><option value="n">(1)(2)(3)(4)</option><option value="pn">⑴⑵⑶⑷</option><option value="cn">①②③④</option><option value="tg">(甲)(乙)(丙)(丁)</option></select></div>
+  <div class="row"><label><input type="checkbox" data-k="bracket"> 選擇題作答括號（　）</label><label><input type="checkbox" data-k="restart"> 遇「標題 1」題號從頭開始</label></div>
+  <div class="row n4"><label>選填格從第幾號開始</label><input type="number" data-k="sfstart" min="1" max="99" step="1"><span class="u"></span></div>
+  <h3>答案與詳解的樣式</h3>
+  <div class="row"><label>輸出方式</label><select data-k="amode"><option value="t">教師版：答案詳解接在每題後面</option><option value="a">詳解卷：只印題號、答案與詳解</option></select></div>
+  <div class="row"><label>標籤</label><input type="text" data-k="ak.la" placeholder="【答案】"><input type="text" data-k="ak.le" placeholder="【詳解】"></div>
+  <div class="row"><label>　　</label><input type="text" data-k="ak.ls" placeholder="【出處】"><input type="text" data-k="ak.lt" placeholder="【屬性】"></div>
+  <div class="row"><label>顏色</label><select data-k="ak.c"><option value="#444444">深灰</option><option value="#1f4e8c">深藍</option><option value="#c62828">紅</option><option value="#1b5e20">綠</option><option value="#1d1d1f">黑</option></select><label><input type="checkbox" data-k="ak.box"> 加外框</label><label><input type="checkbox" data-k="ak.nl"> 詳解另起一行</label></div>
+  <p class="hint">教師版要從「檢視 → 教師版」打開。詳解卷適合另外印一份給學生訂正，標籤文字可以改成你習慣的寫法，例如「答：」「解析：」。</p>
+  </div>
+  <div class="lt" data-lt="wm">
+  <h3>浮水印</h3>
+  <div class="row"><label>文字</label><input type="text" data-k="wm.t" placeholder="例如：蘇昊數理 版權所有"></div>
+  <div class="row"><label>字級</label><select data-k="wm.sz" data-n="1"><option value="36">36</option><option value="48">48</option><option value="60">60</option><option value="80">80</option></select><label>角度</label><select data-k="wm.rot" data-n="1"><option value="0">0°</option><option value="30">30°</option><option value="45">45°</option><option value="60">60°</option></select><label>深淺</label><input type="range" data-k="wm.op" min="4" max="40" step="2"></div>
+  <div class="row"><span id="wmInfo" class="hint" style="margin:0">浮水印圖片：未設定</span><button class="cb" data-act="aux" data-k="wm">上傳圖片…</button><button class="cb" data-act="auxdel" data-k="wm">移除</button><label>寬</label><input type="number" data-k="wm.w" min="2" max="20" step="1"><span class="u">cm</span></div>
+  <h3>書口側標（印在紙張外側邊緣的科目或單元標籤）</h3>
+  <div class="row"><label>文字</label><input type="text" data-k="tab.t" placeholder="例如：物理　第一章"></div>
+  <div class="row n4"><label>顏色</label><select data-k="tab.c"><option value="#3a3a3a">深灰</option><option value="#1f4e8c">深藍</option><option value="#c62828">紅</option><option value="#1b5e20">綠</option><option value="#6a1b9a">紫</option><option value="#e65100">橘</option><option value="#1d1d1f">黑</option></select><label>距上緣</label><input type="number" data-k="tab.y" min="0" max="300" step="1"><span class="u">mm</span><label>長度</label><input type="number" data-k="tab.h" min="10" max="250" step="1"><span class="u">mm</span></div>
+  </div>
+  <div class="acts"><button class="pill" data-close>完成</button></div>
+</div></div>
+<div class="ov" id="ov-para"><div class="dlg glass" role="dialog" aria-label="段落設定">
+  <h2>段落設定</h2>
+  <div class="row"><label for="pp-al">對齊</label><select id="pp-al"><option value="">依樣式</option><option value="l">靠左</option><option value="c">置中</option><option value="r">靠右</option><option value="j">左右對齊</option></select></div>
+  <div class="row"><label for="pp-ind">左縮排</label><input type="number" id="pp-ind" min="0" max="10" step="0.25"><span>cm</span><label for="pp-fi">首行縮排</label><input type="number" id="pp-fi" min="0" max="6" step="1"><span>字元</span></div>
+  <div class="row"><label for="pp-hg">凸排（懸掛縮排）</label><input type="number" id="pp-hg" min="0" max="10" step="0.5"><span>字元・第二行起往內縮，常用在「1. 」「(A) 」開頭的段落</span></div>
+  <div class="row"><label for="pp-ls">行距</label><select id="pp-ls"><option value="">依文件設定</option><option value="1">1.0 倍</option><option value="1.15">1.15 倍</option><option value="1.5">1.5 倍</option><option value="2">2.0 倍</option><option value="2.5">2.5 倍</option></select></div>
+  <div class="row"><label for="pp-sb">段前</label><input type="number" id="pp-sb" min="0" max="72" step="1" placeholder="依樣式"><span>pt</span><label for="pp-sa">段後</label><input type="number" id="pp-sa" min="0" max="72" step="1" placeholder="依樣式"><span>pt</span></div>
+  <p class="hint">只套用到目前選取的區塊。留白表示使用樣式設定。</p>
+  <div class="acts"><button class="gbtn" id="pp-reset">恢復預設</button><button class="pill" data-close>完成</button></div>
+</div></div>
+
+<div class="ov" id="ov-sty"><div class="dlg glass" role="dialog" aria-label="樣式設定">
+  <h2>樣式設定</h2>
+  <div class="row"><label for="sy-sel">樣式</label><select id="sy-sel"></select><button class="cb" id="sy-new">新增樣式</button></div>
+  <div class="row"><label for="sy-name">名稱</label><input type="text" id="sy-name"></div>
+  <div class="row"><label for="sy-ff">字型</label><select id="sy-ff"></select><label for="sy-fs">字級</label><input type="number" id="sy-fs" min="6" max="72" step="0.5" placeholder="預設" style="max-width:90px"><span>pt</span></div>
+  <div class="row"><label><input type="checkbox" id="sy-b"> 粗體</label><label><input type="checkbox" id="sy-i"> 斜體</label><label for="sy-c">顏色</label><select id="sy-c"><option value="">預設</option><option value="#1d1d1f">黑</option><option value="#c62828">紅</option><option value="#1565c0">藍</option><option value="#1f3f73">深藍</option><option value="#2e7d32">綠</option><option value="#e65100">橘</option><option value="#6a1b9a">紫</option></select></div>
+  <div class="row"><label for="sy-al">對齊</label><select id="sy-al"><option value="">靠左</option><option value="c">置中</option><option value="r">靠右</option></select><label for="sy-sb">段前</label><input type="number" id="sy-sb" min="0" max="72" step="1" style="max-width:80px"><span>pt</span><label for="sy-sa">段後</label><input type="number" id="sy-sa" min="0" max="72" step="1" style="max-width:80px"><span>pt</span></div>
+  <div class="prev" id="sy-prev" style="text-align:left">範例文字 Sample 123</div>
+  <p class="hint">修改後，文件中所有使用這個樣式的段落都會一起更新。自訂樣式可在工具列的樣式選單套用。</p>
+  <div class="acts"><button class="gbtn" id="sy-del">刪除這個樣式</button><button class="pill" data-close>完成</button></div>
+</div></div>
+
+<div class="ov" id="ov-tpl"><div class="dlg glass" role="dialog" aria-label="範本">
+  <h2>從範本新增</h2>
+  <div class="tpls" id="tplList"></div>
+  <p class="hint">範本只放了示範用的版面與佔位文字，套用後直接改成自己的內容。</p>
+  <h3>我的範本</h3>
+  <div class="tpls" id="myTpl"></div>
+  <div class="acts"><button class="gbtn" data-close>取消</button></div>
+</div></div>
+
+<div class="ov" id="ov-xref"><div class="dlg glass" role="dialog" aria-label="交互參照">
+  <h2>交互參照</h2>
+  <div class="row"><label for="xk">顯示</label><select id="xk"><option value="n">編號或標題（例如「圖 2」、「(1-1)」）</option><option value="p">所在頁碼（例如「第 3 頁」）</option></select></div>
+  <ul class="dl" id="xlist"></ul>
+  <p class="hint">圖片、繪圖、表格要在上方工具列打開「自動編號」才會出現在清單。文件內容變動時，參照會自動更新。</p>
+  <div class="acts"><button class="gbtn" data-close>取消</button></div>
+</div></div>
+
+<div class="ov" id="ov-fn"><div class="dlg glass" role="dialog" aria-label="註腳">
+  <h2>註腳</h2>
+  <div class="row"><input type="text" id="fnt" placeholder="註腳內容，可用 $公式$"></div>
+  <p class="hint">註腳會自動編號，並放在那一頁的最下方。</p>
+  <div class="acts"><button class="gbtn" id="fndel" hidden>刪除</button><button class="gbtn" data-close>取消</button><button class="pill" id="fnok">確定</button></div>
+</div></div>
+
+<div class="ov" id="ov-open"><div class="dlg glass" role="dialog" aria-label="我的文件">
+  <h2>我的文件</h2>
+  <p class="hint">文件只存在這個瀏覽器裡。換電腦或清除瀏覽器資料前，請用「檔案 → 匯出完整備份」。</p>
+  <ul class="dl" id="docList"></ul>
+  <div class="acts"><button class="gbtn" data-act="new">新文件</button><button class="gbtn" data-close>關閉</button></div>
+</div></div>
+
+<div class="ov" id="ov-help"><div class="dlg glass" role="dialog" aria-label="說明">
+  <h2>說明</h2>
+  <h3>快捷鍵</h3>
+  <div class="keys">
+    <kbd>$ 公式 $</kbd><span>在文字裡直接輸入，例如 $v=\dfrac{d}{t}$，打完第二個 $ 就變成公式</span>
+    <kbd>Ctrl+M</kbd><span>插入行內公式（Mac 用 ⌘）</span>
+    <kbd>Enter</kbd><span>在段落中按下會分成兩段；Shift+Enter 是段內換行</span>
+    <kbd>Ctrl+Z／Ctrl+Y</kbd><span>復原／取消復原</span>
+    <kbd>Ctrl+F</kbd><span>尋找與取代</span>
+    <kbd>Alt+↑／Alt+↓</kbd><span>把目前的區塊上移或下移</span>
+    <kbd>Ctrl+Alt+1／2／3／0</kbd><span>套用標題 1／2／3／內文</span>
+    <kbd>Tab</kbd><span>在表格中跳到下一格，最後一格按 Tab 會新增一列</span>
+    <kbd>貼上或拖曳圖片</kbd><span>直接放進文件；拖曳 .ttf／.otf 會加入字型；拖曳 .tex／.zip 會匯入</span>
+  </div>
+  <h3>繪圖</h3>
+  <p class="hint">插入「繪圖」後點兩下打開畫布。可以畫線、箭頭、矩形、圓、文字（文字裡可用 $公式$）與手繪，也能從元件庫放入電路、力學、光學與實驗器材。畫好的圖會轉成 TikZ，編譯後是向量圖。選取物件後按方向鍵可微調位置，Delete 刪除。</p>
+  <h3>表格</h3>
+  <p class="hint">點儲存格選取；拖曳或按住 Shift 點選可以選多格（手機用「選取＋右／選取＋下」），再按「合併」。底色、對齊、框線（全框、外框、三線表）都在上方工具列。</p>
+  <h3>匯入自己下載的 LaTeX</h3>
+  <p class="hint">下載的 .zip（或裡面的 main.tex）最後附有編輯資料，用「檔案 → 匯入 LaTeX」選它，就能回到編輯器接著做，圖片和字型會一起還原。如果在 Overleaf 改過 .tex，匯入的是上次從編輯器下載時的內容。</p>
+  <h3>註腳、交互參照、目錄</h3>
+  <p class="hint">在文字裡點一下，按工具列的「註腳」或「參照」。註腳會自動編號放在頁尾；參照可以指向標題、公式、題目，以及打開「自動編號」的圖和表，內容變動時會自動更新。「目錄」會列出標題 1～3 和頁碼。</p>
+  <h3>文字方塊與圖片位置</h3>
+  <p class="hint">文字方塊可以拖曳藍色把手移動、拖右下角圓點調整寬度。圖片與繪圖可以設成置中、靠左或靠右文繞圖，或「自由擺放」後直接拖曳。</p>
+  <h3>註解與追蹤修訂</h3>
+  <p class="hint">選取文字後按「註解」留言；開啟「追蹤修訂」後，新增的字會標綠色底線、刪除的字加刪除線，在「審閱」面板可以逐一或全部接受、拒絕。輸出 LaTeX 與 PDF 時用的是接受修訂後的內容；下載 Word 檔時會保留修訂與註解。</p>
+  <h3>Word 檔</h3>
+  <p class="hint">「下載 Word 檔」會保留標題、樣式、公式（Word 方程式）、表格合併、圖片、註腳、頁首頁尾、分節與雙欄；目錄要在 Word 裡按右鍵「更新功能變數」。浮水印與 TikZ 原始碼區塊不會轉到 Word。從這裡下載的 Word 檔再匯入可以完整還原；其他 Word 檔匯入時，Word 方程式無法轉換。</p>
+  <h3>怎麼變成 PDF</h3>
+  <p class="hint">最快的方法：「檔案 → 輸出 PDF（列印／另存 PDF）」，在列印視窗選「另存為 PDF」，得到的就是畫面上的版面（文字可以選取）。要用 LaTeX 排版品質，就按「下載 .zip」，到 Overleaf（免費帳號即可）選「新建專案 → 上傳專案」，把編譯器設為 XeLaTeX。在 Claude 裡預覽時不能開列印視窗，可以用「下載 PDF（圖片式）」。</p>
+  <h3>資料存在哪裡</h3>
+  <p class="hint">所有文件、圖片和字型都只存在你目前使用的瀏覽器，不會上傳到任何伺服器。</p>
+  <div class="acts"><button class="pill" data-close>知道了</button></div>
+</div></div>
+
+<div class="ov" id="ov-draw"><div class="dlg glass draw" role="dialog" aria-label="繪圖">
+  <div class="drow"><b>繪圖</b><label>寬 <input type="number" id="dW" min="2" max="18" step="0.5"> cm</label><label>高 <input type="number" id="dH" min="1" max="24" step="0.5"> cm</label><button class="cb on" id="dgrid">格線對齊</button><button class="cb" id="dundo">復原</button><span style="flex:1"></span><button class="gbtn" data-close>取消</button><button class="pill" id="dok">完成</button></div>
+  <div class="dtools" id="dtools">
+    <button class="dt on" data-tool="sel" title="選取、移動（V）"><svg viewBox="0 0 24 24"><path d="M5 3l6 16 2.5-6.5L20 10z"/></svg>選取</button>
+    <button class="dt" data-tool="line" title="直線（L）"><svg viewBox="0 0 24 24"><path d="M4 20L20 4"/></svg>直線</button>
+    <button class="dt" data-tool="arrow" title="箭頭（A）"><svg viewBox="0 0 24 24"><path d="M4 20L19 5M11 5h8v8"/></svg>箭頭</button>
+    <button class="dt" data-tool="rect" title="矩形（R）"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>矩形</button>
+    <button class="dt" data-tool="ell" title="圓形、橢圓（O）"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="7"/></svg>圓形</button>
+    <button class="dt" data-tool="text" title="文字（T）"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
+    <button class="dt" data-tool="pen" title="手繪（P）"><svg viewBox="0 0 24 24"><path d="M3 17c3-6 5 2 8-4s5 3 10-5"/></svg>手繪</button>
+    <button class="dt" id="dlibBtn" title="理化元件庫"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>元件庫</button>
+  </div>
+  <div class="dmain"><div class="dlib" id="dlib" hidden></div><div class="dstage" id="dstage"><svg id="dsvg" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+  <div class="dprops" id="dprops"></div>
+</div></div>
+
+<input type="file" id="imgIn" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+<input type="file" id="fontIn" accept=".ttf,.otf,font/ttf,font/otf" hidden>
+<input type="file" id="jsonIn" accept=".json,application/json" hidden>
+<input type="file" id="docxIn" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+<input type="file" id="texIn" accept=".tex,.zip,application/zip,text/x-tex" hidden>
+<input type="file" id="auxIn" accept="image/png,image/jpeg" hidden>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.29/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.29/dist/contrib/mhchem.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mathlive@0.109.2/mathlive.min.js" defer></script>
+<script src="assets/mathml2omml.js"></script>
+<script src="assets/doctex.js"></script>
+</body>
+</html>
