@@ -1,0 +1,20 @@
+doctex 瀏覽器排版引擎（tex 資料夾）
+========================================
+
+這個資料夾讓 doctex 在瀏覽器裡用 XeLaTeX 排版，直接下載 PDF。
+
+排版引擎
+- BusyTeX（https://github.com/busytex/busytex，MIT 授權）
+- TeXlyre BusyTeX 建置（https://github.com/TeXlyre/texlyre-busytex-build，AGPL-3.0 授權，
+  使用其 assets-v1.4.1 版的 busytex.wasm / busytex.js / busytex_pipeline.js，TeX Live 2026）
+  授權全文見 LICENSE-AGPL-3.0.txt。
+- doctex 對 busytex.js 的修改（兩行）：kpathsea 從遠端取得字型等檔案時，依回應標頭
+  X-Kpse-Ext 補上副檔名，讓 XeTeX 能辨認字型格式。修改後的原始碼就是本資料夾的 busytex.js。
+- busytex.wasm.dat 是原版 busytex.wasm 的 gzip 壓縮檔，內容未修改。
+
+TeX 檔案
+- tl/*.dat 是 TeX Live 2026 的 LaTeX 套件、字型等檔案打包後再 gzip 壓縮，各套件沿用原本的授權
+  （多數為 LPPL，也有 GPL、OFL、公眾領域等），完整來源見 https://ctan.org/ 與 https://tug.org/texlive/。
+- xeCJK、ctex 系列套件取自 TeX Live 2023（https://github.com/CTeX-org/ctex-kit，LPPL）。
+- core.dat 內含 xelatex.fmt、texmf.cnf、精簡過的 ICU 資料（Unicode 授權）與 DejaVu 字型（自由授權）。
+- worker.js 是 doctex 自己寫的排版工作執行緒；fflate.js 來自 https://github.com/101arrowz/fflate（MIT）。
