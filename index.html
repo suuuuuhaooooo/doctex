@@ -165,6 +165,7 @@
   <button class="mi" data-act="vers">版本紀錄…</button>
   <div class="mhr"></div>
   <button class="mi" data-act="zip">下載 LaTeX 專案（.zip）</button>
+  <button class="mi" data-act="pjtex" id="miPjTex" hidden>只下載改過的教材 .tex 檔（小檔案）</button>
   <button class="mi" data-act="copy">複製 LaTeX 原始碼</button>
   <button class="mi" data-act="docx">下載 Word 檔（.docx）</button>
   <button class="mi" data-act="print">輸出 PDF（列印／另存 PDF）</button>
@@ -173,7 +174,7 @@
   <button class="mi" data-act="idocx">匯入 Word 檔（.docx）…</button>
   <button class="mi" data-act="json">匯出完整備份（.json）</button>
   <button class="mi" data-act="import">匯入備份（.json）…</button>
-  <button class="mi" data-act="itex">匯入 LaTeX（.tex／.zip）接著編輯…</button>
+  <button class="mi" data-act="itex">匯入 LaTeX 專案或 .tex（自己的教材也可以）…</button>
   <div class="mhr"></div>
   <button class="mi" data-act="bkall">整包備份（全部文件、範本、字型、元件）…</button>
   <button class="mi" data-act="rsall">從整包備份還原…</button>
@@ -407,6 +408,12 @@
   <div class="acts"><button class="gbtn" data-act="new">新文件</button><button class="gbtn" data-close>關閉</button></div>
 </div></div>
 
+<div class="ov" id="ov-pj"><div class="dlg glass" role="dialog" aria-label="選擇要開啟的教材">
+  <h2>選擇要開啟的教材</h2>
+  <p class="hint">這個壓縮檔裡有好幾份教材，選一份開啟。開啟後題目、選項、答案、詳解、段落都能直接改；TikZ 圖和表格保留原始碼，點一下就能看或改。下載時會照原本的專案格式輸出，沒改過的地方一字不差。</p>
+  <ul class="dl" id="pjList"></ul>
+  <div class="acts"><button class="gbtn" data-close>取消</button></div>
+</div></div>
 <div class="ov" id="ov-vers"><div class="dlg glass" role="dialog" aria-label="版本紀錄">
   <h2>版本紀錄</h2>
   <p class="hint">編輯時每 10 分鐘自動保存一個版本，每份文件保留最近 40 個。還原前會先把目前的內容也存成一個版本，不怕按錯。</p>

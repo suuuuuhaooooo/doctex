@@ -806,6 +806,8 @@ function clean(n){
     if(c.tagName==='SPAN'&&cl.contains('m')){keep.class='m';keep['data-tex']=g('data-tex');if(g('data-k')==='ce')keep['data-k']='ce';c.textContent=''}
     else if(c.tagName==='SPAN'&&cl.contains('bl')){keep.class='bl';keep['data-w']=String(Math.min(20,Math.max(1,parseFloat(g('data-w'))||4)));keep['data-a']=g('data-a');c.textContent=''}
     else if(c.tagName==='SPAN'&&cl.contains('sf')){keep.class='sf';c.textContent=''}
+    else if(c.tagName==='SPAN'&&cl.contains('rx')){keep.class='rx';keep['data-t']=g('data-t');c.textContent=''}
+    else if(c.tagName==='SPAN'&&cl.contains('lx')&&/^[A-Za-z]+$/.test(g('data-c'))){keep.class='lx';keep['data-c']=g('data-c')}
     else if(c.tagName==='SPAN'&&cl.contains('fn')){keep.class='fn';keep['data-t']=g('data-t');c.textContent=''}
     else if(c.tagName==='SPAN'&&cl.contains('xr')&&/^[a-z0-9]+$/.test(g('data-to'))){keep.class='xr';keep['data-to']=g('data-to');keep['data-k']=g('data-k')==='p'?'p':'n';c.textContent=''}
     else if(c.tagName==='SPAN'&&cl.contains('cm')&&/^[a-z0-9]+$/.test(g('data-c'))){keep.class='cm';keep['data-c']=g('data-c')}
@@ -828,6 +830,7 @@ function renderMath(root){
   root.querySelectorAll('span.m').forEach(s=>{s.contentEditable='false';const t=s.dataset.tex||'';try{katex.render(s.dataset.k==='ce'?'\\ce{'+t+'}':t,s,{throwOnError:false})}catch{s.textContent=t}});
   root.querySelectorAll('span.bl').forEach(drawBlank);
   root.querySelectorAll('span.fx').forEach(styleFx);
+  root.querySelectorAll('span.rx').forEach(s=>{s.contentEditable='false';const t=s.dataset.t||'';s.title=t;s.textContent=/^%/.test(t)?'':/\\(ref|pageref|eqref)\{/.test(t)?'〔參照〕':/\\Blank\b/.test(t)?'＿＿＿':/^\\begin\{/.test(t)?'〔'+t.match(/^\\begin\{([^}]+)/)[1]+'〕':t.length>22?t.slice(0,20)+'…':t;s.classList.toggle('rxc',/^%/.test(t))});
   root.querySelectorAll('span.sf').forEach(s=>{s.contentEditable='false';if(!s.textContent)s.textContent='□'});
   root.querySelectorAll('span.fn').forEach(s=>{s.contentEditable='false';s.title=s.dataset.t||'';s.innerHTML=`<sup>${esc(s.dataset.n||S.fnn?.[fnKey(s)]||'*')}</sup>`});
   root.querySelectorAll('span.xr').forEach(s=>{s.contentEditable='false';s.textContent=xrText(s.dataset.to,s.dataset.k)});
@@ -919,7 +922,7 @@ function mk(b){
   switch(b.type){
     case 'p':h=rt('text','輸入文字，或用 $公式$','sy-'+(b.st&&S.doc.styles.cu.some(c=>c.id===b.st)?b.st:'p'));break;
     case 'h':h=rt('text','標題','h'+b.lv);break;
-    case 'mc':h=`<div class="q"><span class="br">（　）</span><span class="qn"></span>${rt('stem','輸入題目','stem')}</div><div class="opts">${b.opts.map((_,i)=>`<div class="opt"><span class="ol">${esc(OL(i))}</span>${rt('opts.'+i,'選項')}</div>`).join('')}</div>${akHTML(b,'mc')}`;break;
+    case 'mc':h=`<div class="q"><span class="br">（　）</span><span class="qn"></span>${b.hard?'<span class="hardt">難</span>':''}${rt('stem','輸入題目','stem')}</div>${b.mid?`<div class="pjr pj-fig pjmid"><button class="pjl" tabindex="-1">題目附圖（TikZ 原始碼，原樣保留）</button></div>`:''}<div class="opts">${b.opts.map((_,i)=>`<div class="opt"><span class="ol">${esc(OL(i))}</span>${rt('opts.'+i,'選項')}</div>`).join('')}</div>${akHTML(b,'mc')}`;break;
     case 'sq':h=`<div class="q"><span class="qn"></span>${rt('stem','輸入題目','stem')}</div><div class="space"></div>${akHTML(b,'sq')}`;break;
     case 'tf':h=`<div class="q"><span class="br tfb">（　）</span><span class="qn"></span>${rt('stem','輸入是非題的敘述','stem')}</div>${akHTML(b,'tf')}`;break;
     case 'grp':h=`<div class="grp"><div class="grph"></div>${rt('body','題組的閱讀材料、圖表說明（可留白）','gb')}</div>`;break;
@@ -930,7 +933,9 @@ function mk(b){
     case 'fig':h=`<figure><div class="fgv" tabindex="0" title="點兩下或按 Enter 編輯圖形"></div>${capw('圖說（可留白）')}</figure>`;break;
     case 'note':h=`<div class="nb">${rt('title','標題','nt')}<div class="bd">${rt('body','輸入內容')}</div></div>`;break;
     case 'eq':h=`<div class="eq" tabindex="0" title="點兩下或按 Enter 編輯公式"><div class="eqb"></div><span class="eqno"></span></div>`;break;
-    case 'raw':h=`<div class="raw"><div>LaTeX 原始碼區塊・原樣輸出，編譯後才看得到結果</div><textarea data-f="code" spellcheck="false" rows="3" aria-label="LaTeX 原始碼"></textarea></div>`;break;
+    case 'li':h=`<div class="lir"><span class="lim"></span>${rt('text','清單項目')}</div>`;break;
+    case 'raw':if(b.mk){const L={head:'文件前言（版面與巨集設定）',tail:'文件結尾',inc:'引入檔案：'+(b.path||'').split('/').slice(-2).join('/'),open:'▸ '+(b.env||'')+(b.lab?'［'+plainOf(b.lab)+'］':''),close:'◂ '+(b.env||''),fig:{tikzpicture:'TikZ 圖',circuitikz:'電路圖',tabular:'表格',center:'置中內容（圖或表）',Intel:'考情表',minipage:'並排內容'}[b.env]||(b.env?b.env+' 環境':'LaTeX 指令'),cmd:'LaTeX 指令',ws:'空白'}[b.mk]||'LaTeX';h=`<div class="pjr pj-${b.mk}"><button class="pjl" tabindex="-1" title="點一下看或改原始碼">${esc(L)}${b.mk==='cmd'||b.mk==='fig'?`<code>${esc((b.code||'').replace(/\s+/g,' ').slice(0,b.mk==='fig'?0:80))}</code>`:''}</button><textarea data-f="code" spellcheck="false" rows="3" aria-label="LaTeX 原始碼" hidden></textarea></div>`;break}
+      h=`<div class="raw"><div>LaTeX 原始碼區塊・原樣輸出，編譯後才看得到結果</div><textarea data-f="code" spellcheck="false" rows="3" aria-label="LaTeX 原始碼"></textarea></div>`;break;
     case 'pb':h=`<div class="pbk" tabindex="0">分頁</div>`;break;
     case 'cb':h=`<div class="pbk" tabindex="0">換欄</div>`;break;
     case 'sec':h=`<div class="pbk" tabindex="0"></div>`;break;
@@ -947,6 +952,8 @@ function fill(el,b){
   if(isQ(b))drawAk(el,b);
   if(b.type==='grp'){el.querySelector('.grp').classList.toggle('fr',b.fr!==0);el.querySelector('.grph').textContent=grpTitle(b)}
   if(b.type==='akt')drawAkt(el,b);
+  if(b.d)el.style.marginLeft=(Math.min(6,b.d)*1.1)+'em';
+  if(b.type==='raw'&&b.mk){const ta=el.querySelector('textarea');if(ta){ta.value=b.code||''}el.classList.add('pjb')}
   if(b.type==='grid'){if(!b.cols){requestAnimationFrame(()=>{gridFit(b,el);drawGrid(el,b);later('pg',60,paginate)})}else drawGrid(el,b);if(isFont(b.ff))ffam(b.ff)}
   el.classList.toggle('sh',SHEETHIDE.has(b.type));
   if(b.type==='img'){const im=el.querySelector('img');if(im){im.src=imgURL(b.src);im.style.width=b.pos==='l'||b.pos==='r'||b.pos==='free'?'100%':b.w+'%';im.onload=()=>later('pg',30,paginate)}}
@@ -1109,6 +1116,7 @@ function nums(){
     if((b.type==='img'||b.type==='fig')&&b.cn){fg++;S.capn[b.id]=capN('圖',fg)}
     if(b.type==='tbl'&&b.cn){tb++;S.capn[b.id]=capN('表',tb)}
   }
+  {const st=[];S.lim={};for(const b of S.doc.blocks){if(b.type==='raw'&&b.mk==='open')st.push({env:b.env,k:0});else if(b.type==='raw'&&b.mk==='close')st.pop();else if(b.type==='li'){const t=st.at(-1);if(t){t.k++;S.lim[b.id]=t.env==='enumerate'?t.k+'.':t.env==='arrows'?'➜':t.env==='SQ'||t.env==='SubQ'?t.k+'.':'•'}else S.lim[b.id]='•'}}}
   S.doc.blocks.forEach((b,i)=>{if(b.type!=='grp')return;const qs=S.doc.blocks.slice(i+1).filter(isQ).slice(0,Math.max(1,b.n||2));if(qs.length)S.grp[b.id]=[S.nums[qs[0].id],S.nums[qs.at(-1).id]]});
   for(const b of S.doc.blocks){
     const el=S.els.get(b.id);if(!el)continue;
@@ -1117,6 +1125,7 @@ function nums(){
     if(isQ(b))drawAk(el,b);
     if(b.type==='grp')el.querySelector('.grph').textContent=grpTitle(b);
     if(b.type==='akt')drawAkt(el,b);
+    if(b.type==='li'){const m=el.querySelector('.lim');if(m)m.textContent=S.lim?.[b.id]||'•'}
     if(b.type==='eq')el.querySelector('.eqno').textContent=b.num&&S.eqn[b.id]?`(${S.eqn[b.id]})`:'';
     capNum(el,b);
   }
@@ -1349,6 +1358,7 @@ pages.addEventListener('click',e=>{
   const bl=e.target.closest('.bl');
   if(bl){openBlank({span:bl,field:bl.closest('.rt')});return}
   const ab=e.target.closest('.ab');
+  const pl=e.target.closest('.pjl');if(pl&&!pl.closest('.pjmid')){const ta=pl.parentElement.querySelector('textarea');if(ta){ta.hidden=!ta.hidden;if(!ta.hidden){grow?.(ta);ta.focus()}later('pg',60,paginate)}return}
   if(ab){const blk=ab.closest('.blk'),b=byId(blk.dataset.id),v=ab.dataset.a;
     if(ab.dataset.mt){b.multi=!b.multi;if(!b.multi&&String(b.ans||'').length>1)b.ans=b.ans[0]}
     else if(b.type==='mc'&&b.multi){const st=new Set(b.ans||'');st.has(v)?st.delete(v):st.add(v);b.ans=[...L].filter(c=>st.has(c)).join('')}
@@ -1629,8 +1639,251 @@ $('#bkIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.valu
 let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#miInstall').hidden=false});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&document.querySelector('link[rel=manifest]')&&!/claude|anthropic/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 try{navigator.storage?.persist?.()}catch{}
+window.doctex={get doc(){return S.doc},renderAll:()=>renderAll(),blank:t=>blank(t),version:'2026.12'};
 let errT=0;const onErr=()=>{if(Date.now()-errT<4000)return;errT=Date.now();try{saveLocal()}catch{}toast('剛剛有個操作沒有完成，內容已自動保存。如果畫面怪怪的，重新整理頁面即可。')};
 addEventListener('error',e=>{if(e.filename&&!/doctex|index\.html|^blob:|^$/.test(e.filename)&&e.filename!==location.href)return;onErr()});addEventListener('unhandledrejection',onErr);
+
+/* ---------- 匯入使用者自己的 LaTeX 專案（多檔、自訂指令），編輯後照原格式匯出 ---------- */
+const PJ_OPAQUE=new Set(['tikzpicture','circuitikz','tabular','tabularx','tabular*','longtable','center','minipage','figure','figure*','table','table*','align','align*','equation','equation*','gather','gather*','multline','multline*','eqnarray','eqnarray*','array','verbatim','lstlisting','scope','axis','Intel','wrapfigure','flushright','flushleft','picture','tcolorbox','multicols','multicols*','adjustbox','comment','cases','pmatrix','bmatrix','matrix','split','alignat','alignat*','flalign','flalign*']);
+const PJ_HEAD={part:1,chapter:1,section:1,subsection:2,subsubsection:3,paragraph:3,Point:3,SubPoint:3};
+const PJ_LX=new Set(['key','hl','emph','textbf','textit','underline','uline','textsuperscript','textsubscript','textrm','textsf','texttt','mbox','text','Key','Hl','imp','strong']);
+const PJ_TAGS={textbf:'B',strong:'B',textit:'I',emph:'I',underline:'U',uline:'U',textsuperscript:'SUP',textsubscript:'SUB'};
+const PJ_LIST=new Set(['enumerate','itemize','description','SQ','SubQ','arrows','Exercises','Practice','SchoolEx','ExGroup','Ex','steps','choices','tasks','questions','parts','Extra','Note','Trap','Passage','Sol','Hint']);
+function pjBal(s,i){let d=0;for(let j=i;j<s.length;j++){const c=s[j];if(c==='\\'){j++;continue}if(c==='%'){const n=s.indexOf('\n',j);if(n<0)return s.length;j=n;continue}if(c==='{')d++;else if(c==='}'){d--;if(d===0)return j+1}}return s.length}
+function pjBrk(s,i){let d=0;for(let j=i;j<s.length;j++){const c=s[j];if(c==='\\'){j++;continue}if(c==='{'){j=pjBal(s,j)-1;continue}if(c==='[')d++;else if(c===']'){d--;if(d===0)return j+1}}return s.length}
+function pjArgs(s,i,max=9,opt=true){const args=[],opts=[];let j=i;for(;;){let k=j;while(k<s.length&&(s[k]===' '||s[k]==='\t'))k++;if(opt&&s[k]==='['){const e=pjBrk(s,k);opts.push(s.slice(k+1,e-1));j=e;continue}if(s[k]==='{'&&args.length<max){const e=pjBal(s,k);args.push(s.slice(k+1,e-1));j=e;continue}break}return{args,opts,end:j}}
+function pjEnvEnd(s,i,env){const re=/\\(begin|end)\{([^}]+)\}/g;re.lastIndex=i;let d=0,m;while((m=re.exec(s))){if(m[2]!==env)continue;if(m[1]==='begin')d++;else{d--;if(d===0)return re.lastIndex}}return s.length}
+function pjCmdAt(s,i){const m=/^\\([A-Za-z@]+)\*?/.exec(s.slice(i,i+60));return m?m[1]:null}
+function pjLineEnd(s,i){let j=i,d=0;for(;j<s.length;j++){const c=s[j];if(c==='\\'){j++;continue}if(c==='%'){const n=s.indexOf('\n',j);j=n<0?s.length:n;if(d<=0)break;continue}if(c==='{')d++;else if(c==='}')d--;else if(c==='\n'&&d<=0)break}return Math.min(s.length,j+1)}
+const pjEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const pjCJK=c=>/[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]/.test(c||'');
+function tex2html(s){
+  let o='',i=0;const n=s.length;
+  const rx=raw=>`<span class="rx" data-t="${pjEsc(raw)}"></span>`;
+  while(i<n){const c=s[i];
+    if(c==='$'){const dbl=s[i+1]==='$';const st=i+(dbl?2:1);let j=st;while(j<n){if(s[j]==='\\'){j+=2;continue}if(s[j]==='$')break;j++}const tex=s.slice(st,j);o+=`<span class="m" data-tex="${pjEsc(tex.trim())}"></span>`;i=j+(dbl?2:1);continue}
+    if(c==='%'){const e=s.indexOf('\n',i);const end=e<0?n:e+1;o+=rx(s.slice(i,end));i=end;continue}
+    if(c==='~'){o+='\u00a0';i++;continue}
+    if(c==='{'){const e=pjBal(s,i);const inner=s.slice(i+1,e-1);if(/^\\(small|footnotesize|scriptsize|large|Large|bfseries|itshape|color)\b/.test(inner)||/\\(fontsize|selectfont)/.test(inner))o+=rx(s.slice(i,e));else o+=tex2html(inner);i=e;continue}
+    if(c==='}'){i++;continue}
+    if(c==='\n'){let j=i+1;while(j<n&&(s[j]===' '||s[j]==='\t'))j++;if(s[j]==='\n'){o+='<br><br>';i=j+1;while(i<n&&/\s/.test(s[i]))i++;continue}const a=o.replace(/<[^>]*>/g,'').slice(-1),b=s[j];o+=pjCJK(a)||pjCJK(b)||!a?'':' ';i=j;continue}
+    if(c==='\\'){
+      const nx=s[i+1];
+      if(nx==='\\'){let j=i+2;if(s[j]==='*')j++;if(s[j]==='['){j=pjBrk(s,j)}o+='<br>';i=j;while(i<n&&(s[i]===' '||s[i]==='\t'))i++;if(s[i]==='\n'){i++;while(i<n&&(s[i]===' '||s[i]==='\t'))i++}continue}
+      if('%&#_$'.includes(nx)){o+=pjEsc(nx);i+=2;continue}
+      if(nx==='{'||nx==='}'){o+=nx;i+=2;continue}
+      if(nx===','){o+='\u2009';i+=2;continue}
+      if(nx===' '){o+=' ';i+=2;continue}
+      if(nx==='('){const e=s.indexOf('\\)',i+2);const end=e<0?n:e;o+=`<span class="m" data-tex="${pjEsc(s.slice(i+2,end).trim())}"></span>`;i=end+2;continue}
+      const cm=pjCmdAt(s,i);
+      if(!cm){o+=rx(s.slice(i,i+2));i+=2;continue}
+      let j=i+1+cm.length;if(s[j]==='*')j++;
+      if(cm==='quad'){o+='\u2003';i=j;if(s[i]===' ')i++;continue}
+      if(cm==='qquad'){o+='\u2003\u2003';i=j;if(s[i]===' ')i++;continue}
+      if(cm==='begin'){const env=(s.slice(j).match(/^\{([^}]+)\}/)||[])[1];const e=pjEnvEnd(s,i,env);o+=rx(s.slice(i,e));i=e;continue}
+      if(PJ_LX.has(cm)&&s[j]==='{'){const e=pjBal(s,j);const inner=tex2html(s.slice(j+1,e-1));const tg=PJ_TAGS[cm];o+=tg?`<${tg.toLowerCase()}>${inner}</${tg.toLowerCase()}>`:`<span class="lx" data-c="${cm}">${inner}</span>`;i=e;continue}
+      const a=pjArgs(s,j);let e=a.end;if(!a.args.length&&!a.opts.length&&s[e]===' '&&/^[A-Za-z]/.test(cm))e++;
+      o+=rx(s.slice(i,e));i=e;continue}
+    let j=i;while(j<n&&!'$%~{}\n\\'.includes(s[j]))j++;o+=pjEsc(s.slice(i,j));i=j;
+  }
+  return o.replace(/^(\s|<br>)+|(\s|<br>)+$/g,'');
+}
+function pr2t(h){
+  const t=document.createElement('template');t.innerHTML=h||'';
+  const esc=s=>s.replace(/[\\{}$&#^_%~]/g,c=>({'\\':'\\textbackslash{}','{':'\\{','}':'\\}','$':'\\$','&':'\\&','#':'\\#','^':'\\^{}','_':'\\_','%':'\\%','~':'\\~{}'})[c]).replace(/\u2003/g,'\\quad ').replace(/\u2009/g,'\\,').replace(/\u00a0/g,'~');
+  const w=n=>{if(n.nodeType===3)return esc(n.data);if(n.nodeType!==1)return '';const k=()=>[...n.childNodes].map(w).join('');
+    switch(n.tagName){case 'B':case 'STRONG':return `\\textbf{${k()}}`;case 'I':case 'EM':return `\\emph{${k()}}`;case 'U':return `\\underline{${k()}}`;case 'SUP':return `\\textsuperscript{${k()}}`;case 'SUB':return `\\textsubscript{${k()}}`;case 'BR':return '\\\\\n';case 'DIV':case 'P':return '\n\n'+k();case 'DEL':return '';
+      case 'SPAN':{const c=n.classList;if(c.contains('rx'))return n.dataset.t||'';if(c.contains('lx'))return `\\${n.dataset.c}{${k()}}`;if(c.contains('m'))return n.dataset.k==='ce'?`\\ce{${n.dataset.tex}}`:`$${n.dataset.tex}$`;if(c.contains('bl'))return `\\underline{\\hspace{${n.dataset.w||4}em}}`;if(c.contains('fn'))return `\\footnote{${n.dataset.t||''}}`;return k()}
+      default:return k()}};
+  return [...t.content.childNodes].map(w).join('').replace(/^\n+/,'');
+}
+const PJ_SIG={h:['text','lv'],p:['text','align'],li:['text'],mc:['stem','opts','ans','exp','src','hard','multi'],sq:['stem','exp','ans','src'],raw:['code']};
+const pjSig=b=>JSON.stringify([b.type,...(PJ_SIG[b.type]||['_']).map(k=>b[k]??null)]);
+function pjParse(text,sf,ctx){
+  const out=[],n=text.length;let i=0,pre='';
+  const push=(b,raw)=>{b.id=uid();b.sf=sf;b.pre=pre;b.src0=pre+raw;b.d=ctx.d;out.push(b);pre=''};
+  while(i<n){
+    if(/\s/.test(text[i])){let j=i;while(j<n&&/\s/.test(text[j]))j++;pre+=text.slice(i,j);i=j;continue}
+    if(text[i]==='%'){const e=text.indexOf('\n',i);const end=e<0?n:e+1;pre+=text.slice(i,end);i=end;continue}
+    const cm=text[i]==='\\'?pjCmdAt(text,i):null;
+    if(cm==='begin'){
+      const env=(text.slice(i).match(/^\\begin\{([^}]+)\}/)||[])[1];const e=pjEnvEnd(text,i,env);let le=e;while(le<n&&(text[le]===' '||text[le]==='\t'))le++;if(text[le]==='\n')le++;
+      const whole=text.slice(i,le);
+      if(PJ_OPAQUE.has(env)||!env){push({type:'raw',code:whole.replace(/\n$/,''),mk:'fig',env},whole);i=le;continue}
+      const hdr=pjArgs(text,i+('\\begin{'+env+'}').length,9);let he=hdr.end;while(he<n&&(text[he]===' '||text[he]==='\t'))he++;if(text[he]==='\n')he++;
+      const endTag=`\\end{${env}}`,ce=e-endTag.length;
+      push({type:'raw',code:text.slice(i,he).replace(/\n$/,''),mk:'open',env,lab:hdr.opts[0]||hdr.args[0]||''},text.slice(i,he));
+      const body=text.slice(he,ce);
+      const sub=pjHasItem(body)?pjItems(body,sf,{d:ctx.d+1,env}):pjParse(body,sf,{...ctx,d:ctx.d+1});out.push(...sub.blocks);pre=sub.rest;
+      push({type:'raw',code:endTag,mk:'close',env},text.slice(ce,le));i=le;continue}
+    if(cm==='input'||cm==='include'||cm==='InputIfFileExists'){
+      const a=pjArgs(text,i+1+cm.length,cm==='InputIfFileExists'?3:1,false);const le=pjLineEnd(text,a.end)>a.end&&!text.slice(a.end,pjLineEnd(text,a.end)).trim()?pjLineEnd(text,a.end):a.end;
+      const p=ctx.resolve(a.args[0]||'');const ft=ctx.files[p];
+      push({type:'raw',code:text.slice(i,le).replace(/\n$/,''),mk:'inc',path:p},text.slice(i,le));
+      if(ft!=null&&!ctx.seen.has(p)){ctx.seen.add(p);ctx.parsed.push(p);const sub=pjParse(ft,p,{...ctx,d:ctx.d});out.push(...sub.blocks);if(sub.rest)out.push({id:uid(),type:'raw',code:sub.rest,mk:'ws',sf:p,pre:'',src0:sub.rest,d:ctx.d})}
+      i=le;continue}
+    if(cm&&PJ_HEAD[cm]!=null){
+      const st=text[i+1+cm.length]==='*';const a=pjArgs(text,i+1+cm.length+(st?1:0),1);let le=a.end;const rest=text.slice(le,pjLineEnd(text,le));if(!rest.trim())le=pjLineEnd(text,le);
+      if(a.args.length){push({type:'h',lv:PJ_HEAD[cm],text:tex2html(a.args[0]),mac:cm,star:st,hopt:a.opts[0]??null},text.slice(i,le));i=le;continue}}
+    if(cm&&!PJ_LX.has(cm)&&!['quad','qquad'].includes(cm)){
+      const le=pjLineEnd(text,i);const line=text.slice(i,le);
+      // 只有指令的一整行（例如 \Needspace、\FigBox{…}、\SprintBegin）保留成原始碼
+      const stripped=line.replace(/\\[A-Za-z@]+\*?(\s*(\[[^\]]*\]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}))*/g,'').replace(/%.*$/gm,'').trim();
+      if(!stripped||!/[\u3400-\u9fffA-Za-z0-9]/.test(stripped)){push({type:'raw',code:line.replace(/\n$/,''),mk:'cmd'},line);i=le;continue}
+    }
+    // 段落：到空行或下一個結構為止
+    let j=i;
+    for(;;){const le=pjLineEnd(text,j);j=le;if(j>=n)break;let k=j;while(k<n&&(text[k]===' '||text[k]==='\t'))k++;if(text[k]==='\n'||text[k]==='%')break;const c2=text[k]==='\\'?pjCmdAt(text,k):null;if(c2&&(c2==='begin'||c2==='input'||c2==='include'||PJ_HEAD[c2]!=null||c2==='item'||c2==='end'))break;
+      if(c2&&!PJ_LX.has(c2)){const l2=text.slice(k,pjLineEnd(text,k)).replace(/\\[A-Za-z@]+\*?(\s*(\[[^\]]*\]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}))*/g,'').replace(/%.*$/gm,'').trim();if(!l2)break}}
+    const para=text.slice(i,j);
+    if(/\\(begin|end)\{/.test(para.replace(/^[^\n]*/,''))||!para.trim()){push({type:'raw',code:para.replace(/\n$/,''),mk:'cmd'},para)}
+    else push({type:'p',text:tex2html(para.trim()),align:''},para);
+    i=j;
+  }
+  return{blocks:out,rest:pre};
+}
+function pjHasItem(body){let d=0;const re=/\\(begin|end)\{[^}]+\}|\\item\b|[{}]/g;let m;while((m=re.exec(body))){const t=m[0];if(t==='{')d++;else if(t==='}')d--;else if(t.startsWith('\\begin'))d++;else if(t.startsWith('\\end'))d--;else if(d===0)return true}return false}
+function pjSplitItems(body){const idx=[];let d=0;const re=/\\(begin|end)\{[^}]+\}|\\item\b|[{}]|\\[\\{}%$]|%[^\n]*/g;let m;while((m=re.exec(body))){const t=m[0];if(t[0]==='%'||(t[0]==='\\'&&t.length===2))continue;if(t==='{')d++;else if(t==='}')d--;else if(t.startsWith('\\begin'))d++;else if(t.startsWith('\\end'))d--;else if(d===0)idx.push(m.index)}return idx}
+const PJ_TAIL=/(\n[ \t]*(\\(Needspace|vspace\*?|vfill|newpage|clearpage|columnbreak|pagebreak|smallskip|medskip|bigskip|noindent)(\{[^}]*\}|\[[^\]]*\])?[ \t]*|%[^\n]*)?)+\s*$/;
+function pjItems(body,sf,ctx){
+  const out=[];const idx=pjSplitItems(body);let pre=body.slice(0,idx[0]??body.length);
+  for(let q=0;q<idx.length;q++){
+    let chunk=body.slice(idx[q],q+1<idx.length?idx[q+1]:body.length);
+    let tail='';const m=chunk.match(PJ_TAIL);if(m&&m.index>5){tail=chunk.slice(m.index);chunk=chunk.slice(0,m.index)}
+    const blocks=pjItem(chunk,sf,ctx);blocks[0].pre=pre+blocks[0].pre;blocks[0].src0=pre+blocks[0].src0;out.push(...blocks);pre=tail;
+  }
+  return{blocks:out,rest:pre};
+}
+function pjTop(s,re){let d=0;for(let j=0;j<s.length;j++){const c=s[j];if(c==='\\'){if(d===0){const m=re.exec(s.slice(j));if(m&&m.index===0)return j}if(s.startsWith('\\begin{',j))d++;else if(s.startsWith('\\end{',j))d--;j++;continue}if(c==='%'){const e=s.indexOf('\n',j);j=e<0?s.length:e;continue}if(c==='{')d++;else if(c==='}')d--}return -1}
+function pjItem(chunk,sf,ctx){
+  const mk=(b)=>({id:uid(),sf,d:ctx.d,pre:'',src0:chunk,...b});
+  let j=5;let il=null;if(chunk[j]==='['){const e=pjBrk(chunk,j);il=chunk.slice(j,e);j=e}
+  const body=chunk.slice(j);
+  const sol=pjTop(body,/^\\begin\{Sol\}/);
+  if(/^\s*\\Pick\b/.test(body)){
+    const p0=body.indexOf('\\Pick');const pa=pjArgs(body,p0+5,1,false);let k=pa.end;let hard=false;const hm=body.slice(k).match(/^\s*\\HardTag\b\s*/);if(hm){hard=true;k+=hm[0].length}
+    const rest=body.slice(k);const ro=pjTop(rest,/^\\Opts\b/),rs=pjTop(rest,/^\\begin\{Sol\}/);
+    let stemEnd=ro>=0?ro:(rs>=0?rs:rest.length);let stemPart=rest.slice(0,stemEnd);
+    let mid='';const fo=pjTop(stemPart,/^\\begin\{(center|tikzpicture|circuitikz|tabular|minipage|figure|adjustbox|enumerate|itemize|arrows)\}|^\\(FigBox|includegraphics|SciTabSetup)\b/);
+    if(fo>=0){mid=stemPart.slice(fo);stemPart=stemPart.slice(0,fo)}
+    let src='';const si=pjTop(stemPart,/^\\Src\{/);let srcOk=true;if(si>=0){const e=pjBal(stemPart,si+4);src=stemPart.slice(si+5,e-1);if(stemPart.slice(e).trim()){srcOk=false;src=''}else stemPart=stemPart.slice(0,si)}
+    let opts=[],mid2='',exp='',solo='',post='';let after=rest.slice(stemEnd);
+    if(ro>=0){const oa=pjArgs(after,5,9,false);opts=oa.args;after=after.slice(oa.end)}
+    const s2=pjTop(after,/^\\begin\{Sol\}/);
+    if(s2>=0){mid2=after.slice(0,s2);const e=pjEnvEnd(after,s2,'Sol');const so=after.slice(s2,e);const h=pjArgs(so,11,0,true);solo=so.slice(11,h.end);exp=so.slice(h.end,so.length-9);post=after.slice(e)}else mid2=after;
+    if(!srcOk)return[mk({type:'li',text:tex2html(body.trim()),il})];
+    return[mk({type:'mc',stem:tex2html(stemPart.trim()),opts:opts.map(o=>tex2html(o.trim())),ans:pa.args[0]||'',multi:(pa.args[0]||'').length>1,hard,src:src.trim(),exp:tex2html(exp.trim()),mid:mid.replace(/\s+$/,''),mid2:mid2.trim()?mid2:'',solo,post,il,cols:0})];
+  }
+  if(sol>=0){const e=pjEnvEnd(body,sol,'Sol');const so=body.slice(sol,e);const h=pjArgs(so,11,0,true);let stem=body.slice(0,sol);let src='';const si=pjTop(stem,/^\\Src\{/);if(si>=0){const e2=pjBal(stem,si+4);if(!stem.slice(e2).trim()){src=stem.slice(si+5,e2-1);stem=stem.slice(0,si)}}
+    return[mk({type:'sq',stem:tex2html(stem.trim()),exp:tex2html(so.slice(h.end,so.length-9).trim()),solo:so.slice(11,h.end),post:body.slice(e),src:src.trim(),ans:'',h:0,il,area:'blank'})]}
+  // 一般清單項目；遇到巢狀清單就拆開
+  const ne=pjTop(body,/^\\begin\{([A-Za-z*]+)\}/);
+  if(ne>=0){const env=body.slice(ne).match(/^\\begin\{([^}]+)\}/)[1];
+    if(!PJ_OPAQUE.has(env)){const head=body.slice(0,ne);const first=mk({type:'li',text:tex2html(head.trim()),il});first.src0='\\item'+(il||'')+head;const sub=pjParse(body.slice(ne),sf,{...ctx,d:ctx.d});const bl=[first,...sub.blocks];if(sub.rest)bl.push({id:uid(),type:'raw',code:sub.rest,mk:'ws',sf,pre:'',src0:sub.rest,d:ctx.d});return bl}}
+  return[mk({type:'li',text:tex2html(body.trim()),il})];
+}
+async function pjOpen(zip,mainPath,blobId,zname){
+  const files={};for(const e of zip.file(/\.(tex|ans|sty|cls)$/i))files[e.name]=await e.async('string');
+  const main=files[mainPath];const dir=mainPath.slice(0,mainPath.lastIndexOf('/')+1);
+  const resolve=rel=>{let p=rel.trim();if(!/\.[a-z]+$/i.test(p))p+='.tex';const o=[];for(const x of (dir+p).split('/')){if(x==='..')o.pop();else if(x&&x!=='.')o.push(x)}return o.join('/')};
+  const bi=main.indexOf('\\begin{document}'),ei=main.lastIndexOf('\\end{document}');
+  let he=bi+'\\begin{document}'.length;if(main[he]==='\n')he++;
+  const ctx={d:0,resolve,files,seen:new Set([mainPath]),parsed:[mainPath]};
+  const blocks=[{id:uid(),type:'raw',code:main.slice(0,he).replace(/\n$/,''),mk:'head',sf:mainPath,pre:'',src0:main.slice(0,he),d:0}];
+  const r=pjParse(main.slice(he,ei),mainPath,ctx);blocks.push(...r.blocks);
+  blocks.push({id:uid(),type:'raw',code:main.slice(ei),mk:'tail',sf:mainPath,pre:'',src0:r.rest+main.slice(ei),d:0});
+  for(const b of blocks){for(const k of ['text','stem','exp'])if(b[k]!=null)b[k]=sanitize(b[k]);if(b.opts)b.opts=b.opts.map(sanitize);if(b.type==='raw'&&b.mk==='cmd'&&/^\\(FigBox|includegraphics|Fig[A-Z])/.test(b.code))b.mk='fig'}
+  for(let k=blocks.length-1;k>0;k--){const a=blocks[k-1],b=blocks[k];if(a.type==='raw'&&b.type==='raw'&&a.mk==='cmd'&&b.mk==='cmd'&&a.sf===b.sf&&a.d===b.d){a.src0+=b.src0;a.code=a.src0.slice(a.pre.length).replace(/\n$/,'');blocks.splice(k,1)}}
+  const title=(main.match(/\\newcommand\{\\BookTitle\}\{([^}]*)\}/)||main.match(/\\newcommand\{\\BookShort\}\{([^}]*)\}/)||[])[1]||mainPath.split('/').pop().replace(/\.tex$/,'');
+  const set={...defSet(),ans:true,amode:'t',bracket:true,ak:{...defSet().ak,c:'#c62828'}};
+  const d={title:plainOf(title.replace(/\\\\/g,' ')),set,blocks,proj:{zipId:blobId,main:mainPath,files:ctx.parsed,zname,at:Date.now()}};
+  return d;
+}
+function pjMainCands(names,files){
+  return names.filter(n=>/\.tex$/i.test(n)&&/\\documentclass/.test(files[n])&&/\\begin\{document\}/.test(files[n])).map(n=>{const t=files[n];const title=(t.match(/\\newcommand\{\\BookShort\}\{([^}]*)\}/)||t.match(/\\newcommand\{\\BookTitle\}\{([^}]*)\}/)||t.match(/^%\s*(.+)$/m)||[])[1]||'';return{n,title:plainOf(String(title).replace(/\\\\/g,' ').replace(/[=]+/g,'').trim()),size:t.length}}).sort((a,b)=>a.n.localeCompare(b.n,'zh-Hant',{numeric:true}));
+}
+async function pjImportZip(f,z){
+  const tex={};for(const e of z.file(/\.tex$/i))tex[e.name]=await e.async('string');
+  if(Object.values(tex).some(t=>/^%@/m.test(t)&&/%@sum:/.test(t)))return false;
+  const cands=pjMainCands(Object.keys(tex),tex);if(!cands.length)return false;
+  const pick=cands.length===1?cands[0].n:await new Promise(res=>{const ul=$('#pjList');ul.innerHTML='';for(const c of cands){const li=document.createElement('li');li.innerHTML=`<span>${esc(c.n.split('/').slice(-2).join('/'))}</span><small>${esc(c.title)}</small>`;const b=document.createElement('button');b.className='cb';b.textContent='開啟';b.onclick=()=>{$('#ov-pj').classList.remove('open');res(c.n)};li.append(b);ul.append(li)}$('#ov-pj').classList.add('open');$('#ov-pj [data-close]').onclick=()=>res(null)});
+  if(!pick)return true;
+  toast('正在讀取專案，題目很多的話要等一下…');
+  const blobId='proj-'+uid();await storeFile({id:blobId,kind:'proj',blob:f,type:'application/zip'});
+  const d=await pjOpen(z,pick,blobId,f.name);
+  let fi={fontKey:null,missing:[]};try{const all={};for(const e of z.file(/\.(tex|sty)$/i))all[e.name]=await e.async('string');fi=await pjFonts(z,all)}catch{}
+  if(fi.fontKey){d.set.font=fi.fontKey;d.set.latin='same'}
+  const nQ=d.blocks.filter(b=>b.type==='mc'||b.type==='sq').length,nR=d.blocks.filter(b=>b.type==='raw'&&b.mk==='fig').length;
+  await loadDoc(d,`已開啟「${d.title}」：${nQ} 題可以直接編輯，${nR} 張圖表保留原始碼${fi.fontKey?'，已套用教材字型':''}`);
+  if(fi.missing.length)setTimeout(()=>toast(`注意：壓縮檔裡少了字型 ${fi.missing.slice(0,3).join('、')}${fi.missing.length>3?' 等':''}，編譯前要放回 common/fonts`),3500);
+  for(const b of S.doc.blocks)if(b.src0!=null)b.sig0=pjSig(b);
+  saveLocal();
+  return true;
+}
+function pjGen(b){
+  if(b.src0!=null&&b.sig0&&pjSig(b)===b.sig0)return b.src0;
+  const pre=b.pre||'',keepNl=b.src0==null||/\n$/.test(b.src0),nl=s=>(s=s.replace(/\n+$/,''),keepNl?s+'\n':s);
+  const solo=b.solo||(S.pjSolo??=(()=>{const c={};for(const x of S.doc.blocks)if(x.solo)c[x.solo]=(c[x.solo]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||''})());
+  switch(b.type){
+    case 'h':return nl(pre+`\\${b.mac||['section','section','subsection','subsubsection'][b.lv||1]}${b.star?'*':''}${b.hopt!=null?`[${b.hopt}]`:''}{${pr2t(b.text)}}`);
+    case 'p':return nl(pre+pr2t(b.text))+(b.src0!=null&&/\n\s*\n$/.test(b.src0)?'\n':'');
+    case 'li':return nl(pre+`\\item${b.il||''} ${pr2t(b.text)}`);
+    case 'mc':{const o=b.opts.map(x=>`{${pr2t(x)}}`).join('');const exp=pr2t(b.exp||'');
+      return nl(pre+`\\item${b.il||''} \\Pick{${b.ans||''}}${b.hard?'\\HardTag ':''}${pr2t(b.stem)}${b.src?`\\Src{${b.src}}`:''}${b.mid?'\n'+b.mid:''}\n  \\Opts${o}${b.mid2?'\n'+b.mid2.trim():''}${exp?`\n  \\begin{Sol}${solo}\n  ${exp}\n  \\end{Sol}`:''}${b.post&&b.post.trim()?b.post:''}`)}
+    case 'sq':{const exp=pr2t(b.exp||'');return nl(pre+`\\item${b.il||''} ${pr2t(b.stem)}${b.src?`\\Src{${b.src}}`:''}${exp?`\n  \\begin{Sol}${solo}\n  ${exp}\n  \\end{Sol}`:''}${b.post&&b.post.trim()?b.post:''}`)}
+    case 'raw':return nl(pre+(b.code||''));
+    default:{try{return nl(pre+blockTex(b,[]))}catch{return ''}}
+  }
+}
+function pjFiles(){const p=S.doc.proj,map={};S.pjSolo=null;for(const f of p.files)map[f]='';let last=p.main;for(const b of S.doc.blocks){const f=b.sf||last;last=f;const g=pjGen(b);const cur=map[f]||'';map[f]=cur+(g!==b.src0&&cur&&!/\n[ \t]*$/.test(cur)&&!g.startsWith('\n')?'\n':'')+g}return map}
+async function pjExport(onlyTex){
+  const p=S.doc.proj;
+  try{
+    const map=pjFiles();let z;
+    if(onlyTex){z=new JSZip();for(const [f,t] of Object.entries(map))z.file(f,t)}
+    else{const bl=await getBlob(p.zipId);if(!bl)return toast('找不到原始專案檔，請改用「只下載 .tex 檔」，或重新匯入專案');toast('正在打包整個專案，請稍候…');z=await JSZip.loadAsync(bl);for(const [f,t] of Object.entries(map))z.file(f,t)}
+    const nv=pjVecFiles(z,map);
+    const out=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:onlyTex?6:1}});
+    const base=(p.zname||S.doc.title||'專案').replace(/\.zip$/i,'');
+    await dl(`${base}${onlyTex?'（tex 檔）':''}（doctex 編輯）.zip`,out);if(nv)setTimeout(()=>toast(`另外輸出 ${nv} 張圖的獨立向量檔（向量圖_001.tex…），用 XeLaTeX 編譯就是 PDF 向量圖`),1800);
+  }catch(e){toast('匯出失敗：'+(e.message||e))}
+}
+
+function vecFiles(z){
+  let k=0;const pad=n=>String(n).padStart(2,'0');
+  for(const b of S.doc.blocks){
+    let svg=null,name='';
+    if(b.type==='fig'&&b.shapes?.length){S.plainSVG=true;try{svg=figSVG(b,false)}finally{S.plainSVG=false}name=plainOf(b.cap||'')||'繪圖'}
+    else if(b.type==='grid'){svg=gridSVG(b,true).svg;name=GSTY[b.st]||'練習格'}
+    if(!svg)continue;k++;
+    const safe=name.replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,24);
+    z.file(`向量圖/${pad(k)}_${safe}.svg`,'<?xml version="1.0" encoding="UTF-8"?>\n'+svg.replace('<svg ','<svg xmlns:xlink="http://www.w3.org/1999/xlink" '));
+  }
+  if(k)z.file('向量圖/說明.txt','每張圖都是 SVG 向量檔，可以直接拖進 Word、PowerPoint、Canva、Illustrator 或 Inkscape，放大不會模糊。\n文件裡的公式在 SVG 中以一般文字顯示；需要完整公式排版時，請用 XeLaTeX 編譯 main.tex 取得 PDF。\n');
+  return k;
+}
+function pjVecFiles(z,map){
+  const p=S.doc.proj,main=map[p.main]||'';const dir=p.main.slice(0,p.main.lastIndexOf('/')+1);
+  const head=main.slice(0,main.indexOf('\\begin{document}')).replace(/\\documentclass(\[[^\]]*\])?\{[^}]+\}/,'\\documentclass[12pt,border=4pt]{standalone}');
+  const pics=[];const grab=s=>{const re=/\\begin\{(tikzpicture|circuitikz)\}/g;let m;while((m=re.exec(s||''))){const e=pjEnvEnd(s,m.index,m[1]);pics.push(s.slice(m.index,e));re.lastIndex=e}};
+  for(const b of S.doc.blocks){if(b.type==='raw'&&b.mk==='fig'){grab(b.code);for(const m of String(b.code).matchAll(/\\(Fig(?!Box|Cap|Row|Pair|Grid)[A-Za-z]+)\b/g))if(!/\\begin\{(tikzpicture|circuitikz)\}/.test(b.code))pics.push('\\'+m[1])}for(const x of [b.mid,b.mid2]){if(!x)continue;grab(x);for(const m of String(x).matchAll(/\\(Fig(?!Box|Cap|Row|Pair|Grid)[A-Za-z]+)\b/g))if(!/\\begin\{(tikzpicture|circuitikz)\}/.test(x))pics.push('\\'+m[1])}}
+  if(!pics.length)return 0;
+  pics.forEach((t,i)=>z.file(`${dir}向量圖_${String(i+1).padStart(3,'0')}.tex`,`% doctex：第 ${i+1} 張圖的獨立檔，用 XeLaTeX 編譯就得到這張圖的向量 PDF\n${head}\\begin{document}\n${t}\n\\end{document}\n`));
+  z.file(`${dir}向量圖_全部編譯.sh`,'#!/bin/sh\n# 在這個資料夾執行：sh 向量圖_全部編譯.sh\nfor f in 向量圖_*.tex; do xelatex -interaction=nonstopmode "$f" >/dev/null && echo "完成 $f"; done\n# 想要 SVG：pdf2svg 向量圖_001.pdf 向量圖_001.svg（或用 Inkscape 開 PDF 另存）\n');
+  z.file(`${dir}向量圖_全部編譯.bat`,'@echo off\r\nchcp 65001 >nul\r\nfor %%f in (向量圖_*.tex) do xelatex -interaction=nonstopmode "%%f"\r\necho 完成\r\npause\r\n');
+  return pics.length;
+}
+async function pjFonts(z,files){
+  const all=Object.values(files).join('\n');const pick=re=>{const m=all.match(re);return m?m[1].trim():null};
+  const main=pick(/\\setCJKmainfont(?:\[[^\]]*\])?\{([^}]+)\}/)||pick(/\\setmainfont(?:\[[^\]]*\])?\{([^}]+)\}/);
+  const refd=[...new Set([...all.matchAll(/\{([^{}\s]+\.(?:ttf|otf|ttc))\}|=\s*([^,\]\s]+\.(?:ttf|otf|ttc))/gi)].map(m=>(m[1]||m[2]).split('/').pop()))];
+  const have=new Map(z.file(/\.(ttf|otf|ttc)$/i).map(e=>[e.name.split('/').pop(),e]));
+  const missing=refd.filter(n=>!have.has(n)&&!/^(latinmodern|lm[a-z]|texgyre|stix|xits|libertinus|asana|newcm|dejavu(?!sans-bold)|fira(math)?|garamond-math|noto(serif|sans)cjk)/i.test(n));
+  let fontKey=null;
+  if(main&&have.has(main.split('/').pop())){const e=have.get(main.split('/').pop());const id='pf'+Math.abs([...e.name].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7)).toString(36);const ext=main.split('.').pop().toLowerCase();await addFontBlob(id,main.replace(/\.[^.]+$/,''),ext==='otf'?'otf':'ttf',await e.async('blob'));if(S.fonts.some(f=>f.id===id))fontKey='u:'+id;fillFfSel()}
+  return{fontKey,missing};
+}
+function pjTexView(){const map=pjFiles();return Object.entries(map).map(([f,t])=>`% ===== ${f} =====\n${t}`).join('\n')}
 /* ---------- toolbar & menus ---------- */
 document.addEventListener('mousedown',e=>{if(e.target.closest('.tbb,.mi,.cb,.cdot')&&!e.target.closest('.dlg'))e.preventDefault()});
 document.addEventListener('click',e=>{
@@ -1666,7 +1919,7 @@ function act(k,a){
     case 'ans':S.doc.set.ans=!S.doc.set.ans;$('#ck-ans').classList.toggle('on',S.doc.set.ans);$$('#pages .bl').forEach(drawBlank);S.doc.blocks.filter(x=>x.type==='sq').forEach(x=>spaceBox(S.els.get(x.id),x));applyPageStyle();return changed();
     case 'flow':return setFlow(!S.flow);
     case 'copy':return copyTex();
-    case 'zip':return zip();
+    case 'zip':if(S.doc.proj)return pjExport(false);return zip();
     case 'json':return backup();
     case 'import':$('#jsonIn').value='';return $('#jsonIn').click();
     case 'itex':$('#texIn').value='';return $('#texIn').click();
@@ -1703,6 +1956,7 @@ function act(k,a){
     case 'tbtog':return setUI('tbc',!document.body.classList.contains('tbc'));
     case 'focus':return setUI('focus',!document.body.classList.contains('focus'));
     case 'savetpl':return saveTpl();
+    case 'pjtex':if(!S.doc.proj)return toast('這份文件不是從自己的 LaTeX 專案匯入的');return pjExport(true);
     case 'vers':return openVers();
     case 'vernow':return verSave('手動保存',true).then(openVers);
     case 'stats':return openStats();
@@ -1769,7 +2023,7 @@ addEventListener('resize',()=>later('fit',120,()=>{if(S.flow)renderAll();else fi
 $('#title').addEventListener('input',e=>{S.doc.title=e.target.value;applyPageStyle();changed()});
 $('#ctx').addEventListener('change',e=>{const id=e.target.id;if(!['grSt','grSz','grTr','grFf'].includes(id))return;const b=byId(S.cur);if(!b)return;const v=e.target.value;if(id==='grSt'){b.st=v;b.cols=0;if(v==='bpmf'&&/^[\u4e00-\u9fff]/.test(b.text||''))b.text='ㄅㄆㄇㄈ';if(['calc','dot','line'].includes(v))b.text='';if(v==='en'&&/[^\x20-\x7e]/.test(b.text||''))b.text='apple';if(v==='gao'){b.flow=true}}if(id==='grSz'){b.sz=+v;b.cols=0}if(id==='grTr')b.trace=+v;if(id==='grFf'){b.ff=v}fill(S.els.get(b.id),b);changed(true);later('pg',60,paginate);ctx()});
 $('#ctx').addEventListener('input',e=>{if(e.target.id==='grT'){const b=byId(S.cur);b.text=e.target.value;drawGrid(S.els.get(b.id),b);changed();return}if(e.target.id==='grpT'||e.target.id==='aktT'){const b=byId(S.cur);b.title=e.target.value;fill(S.els.get(b.id),b);changed();return}if(e.target.id==='imgW'){const b=byId(S.cur);b.w=+e.target.value;$('#imgWv').textContent=b.w+'%';const im=S.els.get(b.id).querySelector('img');if(im)im.style.width=b.w+'%';changed()}});
-function toggleMenu(btn){const m=$('#m-'+btn.dataset.menu),open=m.classList.contains('open');closeMenus();if(open)return;const r=btn.getBoundingClientRect();m.style.left=Math.max(6,Math.min(r.left,innerWidth-250))+'px';m.style.top=r.bottom+6+'px';m.style.maxHeight=Math.max(160,innerHeight-r.bottom-18)+'px';m.scrollTop=0;m.classList.add('open');btn.classList.add('open')}
+function toggleMenu(btn){const pt=$('#miPjTex');if(pt)pt.hidden=!S.doc?.proj;const m=$('#m-'+btn.dataset.menu),open=m.classList.contains('open');closeMenus();if(open)return;const r=btn.getBoundingClientRect();m.style.left=Math.max(6,Math.min(r.left,innerWidth-250))+'px';m.style.top=r.bottom+6+'px';m.style.maxHeight=Math.max(160,innerHeight-r.bottom-18)+'px';m.scrollTop=0;m.classList.add('open');btn.classList.add('open')}
 function closeMenus(){$$('.menu.open').forEach(m=>m.classList.remove('open'));$$('.mb.open').forEach(m=>m.classList.remove('open'))}
 document.addEventListener('keydown',e=>{
   const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
@@ -2212,8 +2466,8 @@ function extractDoc(text){
   const i=text.indexOf('\n% ==== 編輯器資料');const src=i>=0?text.slice(0,i):text;
   try{return{doc:JSON.parse(new TextDecoder().decode(unb64(data))),edited:sum&&hash(src)!==sum}}catch{return null}
 }
-function tex(){if($('#texp').classList.contains('open'))$('#texCode').textContent=texSrc([],false)}
-async function copyTex(){try{await navigator.clipboard.writeText(texSrc());toast('已複製 LaTeX 原始碼')}catch{toggleSide('texp',true);tex();const r=document.createRange();r.selectNodeContents($('#texCode'));getSelection().removeAllRanges();getSelection().addRange(r);toast('無法直接複製，已幫你選取原始碼')}}
+function tex(){if($('#texp').classList.contains('open'))$('#texCode').textContent=S.doc.proj?pjTexView():texSrc([],false)}
+async function copyTex(){try{await navigator.clipboard.writeText(S.doc.proj?pjTexView():texSrc());toast('已複製 LaTeX 原始碼')}catch{toggleSide('texp',true);tex();const r=document.createRange();r.selectNodeContents($('#texCode'));getSelection().removeAllRanges();getSelection().addRange(r);toast('無法直接複製，已幫你選取原始碼')}}
 const fname=()=>(S.doc.title||'未命名文件').replace(/[\\/:*?"<>|#&'%()]/g,' ').replace(/\s+/g,' ').trim()||'document';
 async function gfBlob(id,bold){const key='gf-'+id+(bold?'-b':'');let bl=await getBlob(key);if(bl)return bl;const g=GF.find(x=>x[0]===id);if(!g)return null;try{const r=await fetch(GH+(bold?g[5]:g[4]));if(!r.ok)throw 0;bl=await r.blob();await storeFile({id:key,kind:'gfont',blob:bl});return bl}catch{return null}}
 async function srcBlob(src){if(src.startsWith('gf:'))return gfBlob(src.slice(3));if(src.startsWith('gfb:'))return gfBlob(src.slice(4),1);if(src.startsWith('font:')||src.startsWith('idb:'))return getBlob(src.split(':')[1]);if(src.startsWith('data:'))return dataBlob(src);return null}
@@ -2226,8 +2480,9 @@ async function zip(){
   for(const [n,src] of files){const bl=await srcBlob(src);if(bl)z.file(n,bl);else if(src.startsWith('gf')){const g=GF.find(x=>x[0]===src.split(':')[1]);gmiss.push(`${n}　←　${GH}${src.startsWith('gfb')?g[5]:g[4]}`)}else miss++}
   if(gmiss.length)z.file('fonts/README-fonts.txt','這些 Google 開源字型無法自動放進壓縮檔（可能是網路被擋），請下載後改成左邊的檔名放進 fonts 資料夾：\n\n'+gmiss.join('\n')+'\n');
   z.file('README.txt','用 XeLaTeX 編譯 main.tex（要編譯兩次，總頁數才會正確；Overleaf 會自動處理）。\n\nOverleaf：新建專案 → 上傳專案 → 選這個 zip，再到選單把 Compiler 改成 XeLaTeX。\n本機：xelatex main.tex\n\n想回到編輯器繼續改：在編輯器選「檔案 → 匯入 LaTeX」，選這個 zip 或 main.tex。\n');
+  const nv=vecFiles(z);
   if(miss)toast(`有 ${miss} 個檔案找不到，已略過`);else if(gmiss.length)toast(`有 ${gmiss.length} 個字型檔要自己下載，說明在 zip 的 fonts 資料夾`);
-  dl(fname()+'.zip',await z.generateAsync({type:'blob'}));
+  dl(fname()+'.zip',await z.generateAsync({type:'blob'}));if(nv&&!miss&&!gmiss.length)setTimeout(()=>toast(`已一起輸出 ${nv} 張向量圖（SVG），在 zip 的「向量圖」資料夾`),1600);
 }
 async function backup(){
   const ids=new Set(usedFontIds(S.doc));S.doc.blocks.forEach(b=>{if(b.type==='img'&&b.src?.startsWith('idb:'))ids.add(b.src.slice(4))});
@@ -2256,7 +2511,7 @@ async function addFontBlob(id,name,ext,blob){if(S.fonts.some(z=>z.id===id))retur
 async function importTex(f){
   try{
     let text,z=null;
-    if(/\.zip$/i.test(f.name)){if(!window.JSZip)return toast('壓縮功能沒有載入');z=await JSZip.loadAsync(f);const m=z.file('main.tex')||z.file(/\.tex$/i)[0];if(!m)return toast('壓縮檔裡找不到 .tex 檔');text=await m.async('string')}
+    if(/\.zip$/i.test(f.name)){if(!window.JSZip)return toast('壓縮功能沒有載入');z=await JSZip.loadAsync(f);if(await pjImportZip(f,z))return;const m=z.file('main.tex')||z.file(/\.tex$/i)[0];if(!m)return toast('壓縮檔裡找不到 .tex 檔');text=await m.async('string')}
     else text=await f.text();
     const r=extractDoc(text);
     if(!r){const body=(text.match(/\\begin\{document\}([\s\S]*)\\end\{document\}/)||[,text])[1].trim();const d={title:f.name.replace(/\.[^.]+$/,''),set:defSet(),blocks:[{id:uid(),type:'raw',code:body}]};await loadDoc(d,'這不是本編輯器產生的檔案，內容已放進「LaTeX 原始碼區塊」');return}

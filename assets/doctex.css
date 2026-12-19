@@ -155,6 +155,14 @@ select option{color:#111}
 .grp{margin:.3em 0}.grph{font-weight:700}.grp.fr>.rt{border:.7px solid #333;border-radius:2px;padding:.35em .6em;margin-top:.25em}.grp>.rt:empty{min-height:1.4em}
 .akt{margin:.3em 0}.aktt{font-weight:700;margin-bottom:.2em}.aktb2{border-collapse:collapse;margin:0 auto .45em;font-size:.92em}.aktb2 td,.aktb2 th{border:.7px solid #333;min-width:2.1em;padding:.15em .3em;text-align:center;font-weight:400}.aktb2 th{background:#f0f0f0;white-space:nowrap}.ph2{color:#9aa0a6;font:13px "Noto Sans TC",sans-serif;text-align:center}
 .tfb{width:2.4em}
+.lir{display:flex;gap:.4em}.lir>.lim{flex:none;min-width:1.2em;color:#555}.lir>.rt{flex:1}
+.rx{display:inline-block;font:12px/1.4 ui-monospace,Menlo,monospace;color:#6b5b95;background:#f1eef8;border-radius:3px;padding:0 3px;margin:0 1px;vertical-align:.05em;max-width:18em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rx.rxc{display:none}
+.lx[data-c=key]{font-weight:700;color:#1a6a8f}.lx[data-c=hl]{background:linear-gradient(transparent 55%,#fbe58a 55%)}
+.hardt{display:inline-block;font:700 11px/1.5 "Noto Sans TC",sans-serif;color:#fff;background:#c62828;border-radius:3px;padding:0 4px;margin-right:.3em;vertical-align:.1em}
+.pjr{margin:.15em 0}.pjl{display:flex;gap:.6em;align-items:baseline;width:100%;text-align:left;border:0;background:#f3f4f7;border-radius:4px;padding:2px 8px;font:12px/1.6 "Noto Sans TC",sans-serif;color:#6b7280;cursor:pointer}.pjl code{font:11px ui-monospace,Menlo,monospace;color:#8a8f98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.pj-fig .pjl{background:#eef4fb;color:#1a5fa8;padding:8px 10px;justify-content:center;border:1px dashed #b7cbe6}.pj-open .pjl,.pj-close .pjl{background:none;color:#9aa0a6;padding:0 2px}.pj-ws,.pj-tail{display:none}.pj-inc .pjl{background:none;color:#9aa0a6;border-top:1px dashed #d5d9df;border-radius:0}
+.pjr textarea{width:100%;min-height:5em;font:12px/1.45 ui-monospace,Menlo,monospace;border:1px solid #c9d3e3;border-radius:4px;padding:6px;margin-top:3px;background:#fbfcfe;color:#222}
+@media print{.pjb,.pjmid,.rx{display:none!important}}#pages.printing .pjb,#pages.printing .pjmid,#pages.printing .rx{display:none!important}
 .grdv{margin:.3em 0;line-height:0}.grdv svg{display:inline-block}#ctx select{flex:none}
 #pages.sheet .blk.sh{display:none}
 #pages.sheet :is(.t-mc,.t-sq,.t-tf)>.q>.rt,#pages.sheet .t-mc>.opts,#pages.sheet .space,#pages.sheet .br{display:none}
