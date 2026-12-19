@@ -39,6 +39,33 @@ function lookup(fmt, name) {
   for (const e of (EXT[fmt] || [])) if (f[name + e]) return [f[name + e], e];
   return null;
 }
+/* 用名字指定、專案裡沒有的字型：把開源替代字型的名稱表改成那些名字，讓 fontconfig 找得到 */
+function sfntRename(u, names, style) {
+  const v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+  if (v.getUint32(0) === 0x74746366) return u;
+  const n = v.getUint16(4); let dir = -1;
+  for (let i = 0; i < n; i++) { const r = 12 + 16 * i; if (String.fromCharCode(u[r], u[r + 1], u[r + 2], u[r + 3]) === 'name') dir = r }
+  if (dir < 0) return u;
+  const LANG = [0x409, 0x404, 0x804, 0x411, 0x412, 0x407, 0x40c, 0x410, 0x40a, 0x419, 0x416, 0x413, 0x405, 0x406, 0x408, 0x40b];
+  const recs = [];
+  names.slice(0, LANG.length).forEach((nm, i) => { recs.push([LANG[i], 1, nm]); recs.push([LANG[i], 16, nm]) });
+  const ps = (String(names.find(x => /^[\x20-\x7e]+$/.test(x)) || 'DoctexFont').replace(/[^A-Za-z0-9]/g, '') + '-' + style.replace(/ /g, '')).slice(0, 60);
+  recs.push([0x409, 2, style], [0x409, 17, style], [0x409, 4, names[0] + (style === 'Regular' ? '' : ' ' + style)], [0x409, 6, ps]);
+  recs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const strs = recs.map(r => { const s = r[2]; const b = new Uint8Array(s.length * 2); for (let i = 0; i < s.length; i++) { b[2 * i] = s.charCodeAt(i) >> 8; b[2 * i + 1] = s.charCodeAt(i) & 255 } return b });
+  const hdr = 6 + 12 * recs.length, tot = hdr + strs.reduce((a, b) => a + b.length, 0);
+  const tb = new Uint8Array(tot), tv = new DataView(tb.buffer);
+  tv.setUint16(0, 0); tv.setUint16(2, recs.length); tv.setUint16(4, hdr);
+  let off = 0;
+  recs.forEach((r, i) => { const o = 6 + 12 * i; tv.setUint16(o, 3); tv.setUint16(o + 2, 1); tv.setUint16(o + 4, r[0]); tv.setUint16(o + 6, r[1]); tv.setUint16(o + 8, strs[i].length); tv.setUint16(o + 10, off); tb.set(strs[i], hdr + off); off += strs[i].length });
+  const base = (u.length + 3) & ~3, out = new Uint8Array(base + ((tot + 3) & ~3));
+  out.set(u); out.set(tb, base);
+  const ov = new DataView(out.buffer); ov.setUint32(dir + 8, base); ov.setUint32(dir + 12, tot);
+  let sum = 0; for (let i = 0; i < tot; i += 4) sum = (sum + ov.getUint32(base + i)) >>> 0; ov.setUint32(dir + 4, sum);
+  return out;
+}
+function tlBytes(name) { const h = lookup(47, name) || lookup(36, name); if (!h) return null; const [[pi, off, len]] = h; const raw = packSync(pi); return raw ? raw.slice(off, off + len) : null }
+
 /* kpathsea asks for files with a synchronous XHR to TEXLIVE_REMOTE_ENDPOINT (dtx:/<format>/<name>) */
 const XMLHttpRequest0 = self.XMLHttpRequest;
 class DTXHR {
@@ -109,6 +136,10 @@ onmessage = async ({ data }) => {
       if (!ready) ready = init(); await ready;
       say({ phase: 'compile' }); TL.hits = 0; TL.names = data.debug ? new Set() : null;
       const files = data.files.map((f) => ({ path: f.path, contents: f.text != null ? f.text : new Uint8Array(f.data) }));
+      for (const fb of data.fallbacks || []) {
+        const u = fb.data ? new Uint8Array(fb.data) : tlBytes(fb.tl); if (!u) continue;
+        try { files.push({ path: fb.path, contents: sfntRename(u, fb.names, fb.style) }) } catch (e) { }
+      }
       const r = await P.compile(files, data.main, false, false, false, true, 'silent', 'xetex_bibtex8_dvipdfmx', [BASE + 'core.js'], 'dtx:/', false);
       const pdf = r.pdf && r.pdf.length ? r.pdf : null;
       postMessage({ done: true, id: data.id, pdf, log: r.log, exit_code: r.exit_code, fetched: TL.bytes, names: TL.names ? [...TL.names] : null }, pdf ? [pdf.buffer] : []);
