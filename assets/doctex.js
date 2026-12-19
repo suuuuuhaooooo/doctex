@@ -1992,7 +1992,12 @@ function act(k,a){
     case 'tpl':return openTpl();
     case 'docx':return exportDocx();
     case 'idocx':$('#docxIn').value='';return $('#docxIn').click();
-    case 'print':return printPDF();
+    case 'bpdf':return openBPDF();
+    case 'pdfgo':return runBPDF();
+    case 'pdfadd':$('#pdfAddIn').value='';return $('#pdfAddIn').click();
+    case 'pdflog':return BP.log&&dl(BP.name.replace(/\.pdf$/,'')+'.log',new Blob([BP.log],{type:'text/plain'}));
+    case 'pdfany':return BP.pdf&&dl(BP.name,new Blob([BP.pdf],{type:'application/pdf'}));
+    case 'print':$('#ov-pdf').classList.remove('open');return printPDF();
     case 'rpdf':return rasterPDF();
   }
 }
@@ -2203,7 +2208,7 @@ const fcsName=k=>csn(k.replace(/[^a-z0-9]/g,''));
 function fcs(k){if(!isFont(k))return '';S.tf.add(k);const n=fcsName(k);return `\\ffc${n}\\ffl${n} `}
 function fspec(k,files,cjk){
   if(hasFont(k)){const f=S.fonts.find(x=>x.id===k.slice(2));const fn=`font-${f.id}.${f.ext}`;pushFile(files,'fonts/'+fn,'idb:'+f.id);return ['Path=fonts/'+(cjk?',AutoFakeBold=2.5':`,BoldFont=${fn},BoldFeatures={FakeBold=2.5}`),fn,f.name]}
-  if(BUILTIN[k])return ['',BUILTIN[k][1],BUILTIN[k][0]];
+  if(BUILTIN[k]){if(S.bc)return bcFont(k,files,cjk);return ['',BUILTIN[k][1],BUILTIN[k][0]]}
   const g=GFM[k];if(!g)return null;
   if(g[6])return ['',g[6],g[1]];
   const fn=`gf-${g[0]}.ttf`;pushFile(files,'fonts/'+fn,'gf:'+g[0]);let o='Path=fonts/';
@@ -2470,7 +2475,7 @@ function tex(){if($('#texp').classList.contains('open'))$('#texCode').textConten
 async function copyTex(){try{await navigator.clipboard.writeText(S.doc.proj?pjTexView():texSrc());toast('已複製 LaTeX 原始碼')}catch{toggleSide('texp',true);tex();const r=document.createRange();r.selectNodeContents($('#texCode'));getSelection().removeAllRanges();getSelection().addRange(r);toast('無法直接複製，已幫你選取原始碼')}}
 const fname=()=>(S.doc.title||'未命名文件').replace(/[\\/:*?"<>|#&'%()]/g,' ').replace(/\s+/g,' ').trim()||'document';
 async function gfBlob(id,bold){const key='gf-'+id+(bold?'-b':'');let bl=await getBlob(key);if(bl)return bl;const g=GF.find(x=>x[0]===id);if(!g)return null;try{const r=await fetch(GH+(bold?g[5]:g[4]));if(!r.ok)throw 0;bl=await r.blob();await storeFile({id:key,kind:'gfont',blob:bl});return bl}catch{return null}}
-async function srcBlob(src){if(src.startsWith('gf:'))return gfBlob(src.slice(3));if(src.startsWith('gfb:'))return gfBlob(src.slice(4),1);if(src.startsWith('font:')||src.startsWith('idb:'))return getBlob(src.split(':')[1]);if(src.startsWith('data:'))return dataBlob(src);return null}
+async function srcBlob(src){if(src.startsWith('noto:'))return notoBlob(src.slice(5));if(src.startsWith('gf:'))return gfBlob(src.slice(3));if(src.startsWith('gfb:'))return gfBlob(src.slice(4),1);if(src.startsWith('font:')||src.startsWith('idb:'))return getBlob(src.split(':')[1]);if(src.startsWith('data:'))return dataBlob(src);return null}
 function dataBlob(src){const [m,d]=src.split(',');return new Blob([unb64(d)],{type:m.slice(5).split(';')[0]})}
 const blobData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
 async function zip(){
@@ -2992,7 +2997,126 @@ async function htmlToBlocks(html){
   return out;
 }
 
-/* ---------- PDF ---------- */
+/* ---------- PDF：瀏覽器裡的 XeLaTeX ---------- */
+const NOTO='https://raw.githubusercontent.com/notofonts/noto-cjk/main/';
+const NOTOF={SerifR:'Serif/SubsetOTF/TC/NotoSerifTC-Regular.otf',SerifB:'Serif/SubsetOTF/TC/NotoSerifTC-Bold.otf',SansR:'Sans/SubsetOTF/TC/NotoSansTC-Regular.otf',SansB:'Sans/SubsetOTF/TC/NotoSansTC-Bold.otf'};
+async function notoBlob(k){const key='noto-'+k;let bl=await getBlob(key);if(bl)return bl;try{const r=await fetch(NOTO+NOTOF[k]);if(!r.ok)throw 0;bl=await r.blob();await storeFile({id:key,kind:'gfont',blob:bl});return bl}catch{return null}}
+function bcFont(k,files,cjk){
+  if(k==='kai'){S.bcKai=1;const g=GFM['g:lxgw'];pushFile(files,'fonts/gf-lxgw.ttf','gf:lxgw');pushFile(files,'fonts/gf-lxgw-bold.ttf','gfb:lxgw');return ['Path=fonts/,BoldFont=gf-lxgw-bold.ttf','gf-lxgw.ttf',g?g[1]:'霞鶩文楷']}
+  const f=k==='sans'?'Sans':'Serif';const R=`Noto${f}TC-Regular.otf`,B=`Noto${f}TC-Bold.otf`;
+  pushFile(files,'fonts/'+R,'noto:'+f+'R');pushFile(files,'fonts/'+B,'noto:'+f+'B');return [`Path=fonts/,BoldFont=${B}`,R,BUILTIN[k][0]];
+}
+const BP={w:null,busy:false,id:0,pdf:null,log:'',name:'document.pdf',cb:null};
+function bpWorker(){
+  if(BP.w)return BP.w;
+  BP.w=new Worker('tex/worker.js');
+  BP.w.onmessage=({data:d})=>{
+    if(d.dl){const p=d.total?Math.min(100,Math.round(d.got/d.total*100)):0;bpSt(`第一次使用，正在下載${d.label||d.dl}… ${(d.got/1048576).toFixed(1)}${d.total?' / '+(d.total/1048576).toFixed(1):''} MB`,p);return}
+    if(d.phase){({index:()=>bpSt('正在連線排版引擎…',-1),engine:()=>bpSt('正在載入排版引擎…',-1),start:()=>bpSt('正在啟動 XeLaTeX…',-1),compile:()=>{BP.pass=0;bpSt('開始排版…',-1)}})[d.phase]?.();return}
+    if(d.status){const m=d.status;if(/^\$ busytex xelatex/.test(m)){BP.pass++;bpSt(`排版中（第 ${BP.pass} 次）…頁數多的話要等一下`,-1)}else if(/^\$ busytex xdvipdfmx/.test(m))bpSt('正在產生 PDF…',-1);return}
+    if(d.done&&BP.cb){const cb=BP.cb;BP.cb=null;cb(d)}
+  };
+  BP.w.onerror=e=>{if(BP.cb){const cb=BP.cb;BP.cb=null;cb({error:'排版引擎無法啟動（'+(e.message||'找不到 tex 資料夾或瀏覽器不支援')+'）。請用放在 GitHub Pages 上的 doctex，並確認 tex 資料夾有一起上傳。'})}BP.w=null};
+  return BP.w;
+}
+function bpSt(t,p){$('#pdfSt').textContent=t;const bar=$('#pdfBar').parentNode;bar.classList.toggle('busy',p<0);$('#pdfBar').style.width=(p<0?35:p)+'%'}
+async function openBPDF(){
+  $('#pdfErr').hidden=true;$('#pdfLogBtn').hidden=true;$('#pdfAny').hidden=true;$('#pdfGo').hidden=true;
+  const p=S.doc.proj,sel=$('#pdfMain');$('#pdfMainRow').hidden=!p;
+  if(p){
+    const dir=p.main.slice(0,p.main.lastIndexOf('/')+1),map=pjFiles();let names=[],texts={};
+    try{const z=await JSZip.loadAsync(await getBlob(p.zipId));for(const e of z.file(/\.tex$/i)){if(!e.name.startsWith(dir)||e.name.slice(dir.length).includes('/'))continue;names.push(e.name);texts[e.name]=map[e.name]??await e.async('string')}}catch{}
+    const c=pjMainCands(names,texts);if(!c.some(x=>x.n===p.main))c.unshift({n:p.main,title:''});
+    const mb=p.main.split('/').pop().replace(/\.tex$/i,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),wr=new RegExp('\\\\input\\s*\\{?\\s*'+mb+'(\\.tex)?\\s*\\}?');
+    for(const n of names)if(!c.some(x=>x.n===n)&&wr.test(texts[n]))c.push({n,title:((texts[n].match(/^%\s*(.+)$/m)||[])[1]||'').trim()});
+    sel.innerHTML=c.map(x=>`<option value="${esc(x.n)}">${esc(x.n.slice(dir.length))}${x.title?'　'+esc(x.title):''}</option>`).join('');sel.value=BP.main&&c.some(x=>x.n===BP.main)?BP.main:p.main;
+  }
+  $('#ov-pdf').classList.add('open');runBPDF();
+}
+$('#pdfMain').addEventListener('change',()=>{BP.main=$('#pdfMain').value;runBPDF()});
+const pjNorm=p=>{const o=[];for(const s of p.split('/')){if(s==='..')o.pop();else if(s&&s!=='.')o.push(s)}return o.join('/')};
+$('#pdfAddIn').addEventListener('change',async e=>{
+  const fs=[...e.target.files],p=S.doc.proj;if(!fs.length||!p)return;
+  try{
+    const bl=await getBlob(p.zipId),z=await JSZip.loadAsync(bl),main=$('#pdfMain').value||p.main,dir=main.slice(0,main.lastIndexOf('/')+1);
+    const texts=[];for(const f of [main,...z.file(/\.tex$/i).map(x=>x.name).filter(n=>n!==main)]){const m=pjFiles()[f]??(z.file(f)&&await z.file(f).async('string'));if(m)texts.push(m)}
+    let fd=null;for(const t of texts){const m=t.match(/\\(?:provide|new|renew)command\s*\{?\\FontDir\}?\s*\{([^}]*)\}/)||t.match(/Path\s*=\s*([^,\]\\\s][^,\]]*)/);if(m){fd=m[1].trim();break}}
+    let fontDir;
+    if(fd)fontDir=pjNorm(dir+fd)+'/';
+    else{const c={};for(const n of z.file(/\.(ttf|otf|ttc)$/i).map(x=>x.name)){const d=n.slice(0,n.lastIndexOf('/')+1);c[d]=(c[d]||0)+1}const best=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];fontDir=best?best[0]:dir+'fonts/'}
+    if(fontDir==='/')fontDir='';
+    const want=(BP.missing||[]).map(m=>pjNorm(dir+m));let k=0;
+    for(const f of fs){
+      let path;if(/\.(ttf|otf|ttc)$/i.test(f.name))path=fontDir+f.name;
+      else{path=want.find(w=>w.split('/').pop()===f.name);
+        const ext=f.name.split('.').pop().toLowerCase(),sib=want.find(w=>w.toLowerCase().endsWith('.'+ext))||want[0];
+        if(!path&&sib)path=sib.slice(0,sib.lastIndexOf('/')+1)+f.name;
+        if(!path){const nm=f.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),base=nm.replace(/\\\.[a-z0-9]+$/i,'');const re=new RegExp('\\{([^{}\\s]*/)?('+nm+'|'+base+')\\}');for(const t of texts){const m=t.match(re);if(m&&m[1]){path=pjNorm(dir+m[1]+f.name);break}}}
+        if(!path)path=dir+f.name}
+      z.file(path,f);k++;
+    }
+    const nb=await z.generateAsync({type:'blob',compression:'STORE'});await storeFile({id:p.zipId,kind:'proj',blob:nb,type:'application/zip'});
+    toast(`已把 ${k} 個檔案加進專案，重新排版中…`);runBPDF();
+  }catch(err){toast('加入失敗：'+(err.message||err))}
+});
+async function bpFiles(){
+  const p=S.doc.proj;
+  if(p){
+    const bl=await getBlob(p.zipId);if(!bl)throw new Error('找不到原始專案檔，請重新匯入專案');
+    const z=await JSZip.loadAsync(bl),map=pjFiles(),out=[],main=$('#pdfMain').value||p.main;
+    const texBase=new Set(z.file(/\.tex$/i).map(e=>e.name.replace(/\.tex$/i,'')));
+    for(const e of Object.values(z.files)){
+      if(e.dir)continue;const n=e.name;
+      if(/\.(log|aux|xdv|out|toc|fls|fdb_latexmk|synctex\.gz)$/i.test(n)||/(^|\/)(__MACOSX|\.DS_Store)/.test(n))continue;
+      if(/\.pdf$/i.test(n)&&texBase.has(n.replace(/\.pdf$/i,'')))continue;
+      if(map[n]!=null){out.push({path:n,text:map[n]});continue}
+      out.push({path:n,data:await e.async('arraybuffer')});
+    }
+    for(const [n,t] of Object.entries(map))if(!out.some(f=>f.path===n))out.push({path:n,text:t});
+    return {files:out,main,name:main.split('/').pop().replace(/\.tex$/i,'')+'.pdf',miss:[]};
+  }
+  const files=[];let tex;S.bc=1;S.bcKai=0;try{tex=texSrc(files)}finally{S.bc=0}
+  const out=[{path:'main.tex',text:tex}],miss=[];
+  if(files.some(f=>/^(gf|noto)/.test(f[1])))bpSt('正在準備字型檔…',-1);
+  for(const [n,src] of files){const b=await srcBlob(src);if(b)out.push({path:n,data:await b.arrayBuffer()});else miss.push(n)}
+  return {files:out,main:'main.tex',name:fname()+'.pdf',miss};
+}
+function bpErrors(log){
+  const L=log.split('\n'),out=[];BP.missing=[];
+  for(let i=0;i<L.length&&out.length<4;i++){
+    if(!L[i].startsWith('! '))continue;
+    let msg=L[i].slice(2),j=i+1;while(j<L.length&&j<i+6&&!/^l\.\d+/.test(L[j])){if(/^\(\w+\)\s/.test(L[j]))msg+=' '+L[j].replace(/^\(\w+\)\s+/,'');j++}
+    const at=(L[j]||'').match(/^l\.(\d+)\s?(.*)/);
+    let nice='';const f=msg.match(/File `([^']+)' not found/);if(f)BP.missing.push(f[1]);if(f)nice=`找不到「${f[1]}」這個檔案，請把它放進專案（或改掉引用它的那一行）。`;
+    const ft=msg.match(/The font "([^"]+)" cannot be found/);if(ft)nice=`找不到字型「${ft[1]}」。瀏覽器裡沒有電腦上安裝的字型，請把字型檔放進專案，或在 doctex 上傳後改用它。`;
+    const pic=msg.match(/Unable to load picture or PDF file '([^']+)'/);if(pic)BP.missing.push(pic[1]);if(pic)nice=`找不到圖片「${pic[1]}」，請確認它在專案壓縮檔裡。`;
+    out.push((nice?nice+'\n':'')+msg.trim()+(at?`\n（第 ${at[1]} 行：${at[2].trim().slice(0,80)}）`:''));
+  }
+  return out;
+}
+async function runBPDF(){
+  if(BP.busy)return;BP.busy=true;BP.pdf=null;BP.log='';
+  $('#pdfErr').hidden=true;$('#pdfLogBtn').hidden=true;$('#pdfAny').hidden=true;$('#pdfGo').hidden=true;$('#pdfAdd').hidden=true;
+  try{
+    if(typeof Worker==='undefined'||typeof WebAssembly==='undefined')throw new Error('這個瀏覽器不支援瀏覽器排版，請改用電腦版 Chrome、Edge 或 Firefox');
+    bpSt('正在整理要排版的檔案…',-1);
+    const job=await bpFiles();BP.name=job.name;
+    if(job.miss.length)toast(`有 ${job.miss.length} 個字型或圖片抓不到，排版時可能會出錯`);
+    const w=bpWorker(),t0=Date.now();
+    const d=await new Promise(res=>{BP.cb=res;const tr=job.files.filter(f=>f.data).map(f=>f.data);w.postMessage({compile:1,id:++BP.id,files:job.files,main:job.main},tr)});
+    if(d.error)throw new Error(d.error);
+    BP.log=d.log||'';const errs=bpErrors(BP.log);
+    if(d.pdf&&!errs.length){BP.pdf=d.pdf;bpSt(`排版完成（${Math.round((Date.now()-t0)/1000)} 秒），已下載 ${BP.name}`,100);await dl(BP.name,new Blob([d.pdf],{type:'application/pdf'}));if(S.bcKai)toast('標楷體是 Windows 的授權字型，瀏覽器排版時改用霞鶩文楷；要標楷體請上傳字型檔')}
+    else{
+      BP.pdf=d.pdf;bpSt(d.pdf?'排版有錯誤，PDF 可能不完整':'排版失敗，沒有產生 PDF',100);
+      const box=$('#pdfErr');box.hidden=false;box.textContent=(job.miss.length?`這些檔案下載不到，可能是網路擋住了字型網站：${job.miss.map(n=>n.split('/').pop()).join('、')}\n\n`:'')+(errs.length?errs.join('\n\n'):'XeLaTeX 沒有說明原因，請下載排版記錄查看。');
+      $('#pdfLogBtn').hidden=false;$('#pdfAny').hidden=!d.pdf;$('#pdfAdd').hidden=!S.doc.proj;
+    }
+  }catch(e){bpSt('沒有完成排版',0);const box=$('#pdfErr');box.hidden=false;box.textContent=String(e.message||e)+(location.protocol==='file:'?'\n（直接開啟 index.html 時不能排版，請用 GitHub Pages 上的網址開啟）':'');}
+  finally{BP.busy=false;$('#pdfGo').hidden=false}
+}
+
+/* ---------- PDF（列印／圖片式） ---------- */
 function prepPrint(on){
   $('#pages').classList.toggle('printing',on);
   if(on){S.cur=null;mark();S.tsel=null;paintTsel()}

@@ -76,6 +76,7 @@
     <button class="gbtn ic" id="tbTog" data-act="tbtog" title="收合／展開工具列（Ctrl+Shift+H）" aria-label="收合工具列"><svg viewBox="0 0 24 24"><path d="M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z"/></svg></button>
     <button class="gbtn ic" id="focusBtn" data-act="focus" title="專注模式：隱藏整個工作列" aria-label="專注模式"><svg viewBox="0 0 24 24"><path d="M5 9V5h4V3H3v6zm10-6v2h4v4h2V3zM5 15H3v6h6v-2H5zm14 4h-4v2h6v-6h-2z"/></svg></button>
     <button class="gbtn" id="texBtn" data-act="tex">LaTeX</button>
+    <button class="gbtn" data-act="bpdf" title="用 XeLaTeX 在瀏覽器裡排版，直接下載 PDF">下載 PDF</button>
     <button class="pill" data-act="zip">下載 .zip</button>
   </div>
   <div id="tbw"><button class="tbs l" data-sc="-1" aria-label="工具列往左捲" tabindex="-1">‹</button><button class="tbs r" data-sc="1" aria-label="工具列往右捲" tabindex="-1">›</button>
@@ -168,7 +169,8 @@
   <button class="mi" data-act="pjtex" id="miPjTex" hidden>只下載改過的教材 .tex 檔（小檔案）</button>
   <button class="mi" data-act="copy">複製 LaTeX 原始碼</button>
   <button class="mi" data-act="docx">下載 Word 檔（.docx）</button>
-  <button class="mi" data-act="print">輸出 PDF（列印／另存 PDF）</button>
+  <button class="mi" data-act="bpdf"><b>下載 PDF（XeLaTeX 排版原檔）</b></button>
+  <button class="mi" data-act="print">列印（或用列印另存 PDF）</button>
   <button class="mi" data-act="rpdf">下載 PDF（圖片式）</button>
   <div class="mhr"></div>
   <button class="mi" data-act="idocx">匯入 Word 檔（.docx）…</button>
@@ -419,6 +421,15 @@
   <p class="hint">編輯時每 10 分鐘自動保存一個版本，每份文件保留最近 40 個。還原前會先把目前的內容也存成一個版本，不怕按錯。</p>
   <ul class="dl" id="verList"></ul>
   <div class="acts"><button class="gbtn" data-act="vernow">現在存一個版本</button><button class="gbtn" data-close>關閉</button></div>
+</div></div>
+<div class="ov" id="ov-pdf"><div class="dlg glass" role="dialog" aria-label="下載 PDF">
+  <h2>下載 PDF</h2>
+  <p class="hint" id="pdfHint">在你的瀏覽器裡用 XeLaTeX 排版，下載的就是排好的 PDF 原檔，跟電腦上編譯的一樣。第一次使用要先下載排版引擎（約 30 MB），之後會留在瀏覽器裡，不用再下載。</p>
+  <label class="pdfrow" id="pdfMainRow" hidden><span>要排版的檔案</span><select id="pdfMain"></select></label>
+  <div class="pbar"><i id="pdfBar"></i></div>
+  <p class="pst" id="pdfSt">準備中…</p>
+  <div class="perr" id="pdfErr" hidden></div>
+  <div class="acts"><button class="gbtn" data-act="pdfadd" id="pdfAdd" hidden>加入缺少的檔案…</button><input type="file" id="pdfAddIn" multiple hidden><button class="gbtn" data-act="pdflog" id="pdfLogBtn" hidden>下載排版記錄（.log）</button><button class="gbtn" data-act="pdfany" id="pdfAny" hidden>仍要下載這份 PDF</button><button class="gbtn" data-close>關閉</button><button class="pill" data-act="pdfgo" id="pdfGo" hidden>重新排版</button></div>
 </div></div>
 <div class="ov" id="ov-stats"><div class="dlg glass" role="dialog" aria-label="字數統計">
   <h2>字數統計</h2>
