@@ -155,6 +155,7 @@ select option{color:#111}
 .grp{margin:.3em 0}.grph{font-weight:700}.grp.fr>.rt{border:.7px solid #333;border-radius:2px;padding:.35em .6em;margin-top:.25em}.grp>.rt:empty{min-height:1.4em}
 .akt{margin:.3em 0}.aktt{font-weight:700;margin-bottom:.2em}.aktb2{border-collapse:collapse;margin:0 auto .45em;font-size:.92em}.aktb2 td,.aktb2 th{border:.7px solid #333;min-width:2.1em;padding:.15em .3em;text-align:center;font-weight:400}.aktb2 th{background:#f0f0f0;white-space:nowrap}.ph2{color:#9aa0a6;font:13px "Noto Sans TC",sans-serif;text-align:center}
 .tfb{width:2.4em}
+.grdv{margin:.3em 0;line-height:0}.grdv svg{display:inline-block}#ctx select{flex:none}
 #pages.sheet .blk.sh{display:none}
 #pages.sheet :is(.t-mc,.t-sq,.t-tf)>.q>.rt,#pages.sheet .t-mc>.opts,#pages.sheet .space,#pages.sheet .br{display:none}
 #pages.sheet :is(.t-mc,.t-sq,.t-tf){display:flex;align-items:baseline;gap:.2em}#pages.sheet :is(.t-mc,.t-sq,.t-tf)>.q{flex:none}#pages.sheet .akv{padding-left:0;margin-top:0;flex:1}
@@ -265,6 +266,8 @@ math-field{display:block;width:100%;font-size:22px;border:1px solid var(--line);
 .pal button{border:1px solid var(--gb);background:var(--hov);border-radius:10px;min-width:42px;height:38px;padding:0 6px;font-size:15px}
 .pal button:hover{filter:brightness(1.06)}
 .err{color:#d93025;font-size:13px;min-height:1.2em;margin-top:6px}
+.stg{display:grid;grid-template-columns:1fr auto;gap:6px 18px;font-size:15px}.stg b{font-variant-numeric:tabular-nums;text-align:right}.stg .sh{grid-column:1/-1;font-weight:700;margin-top:6px;color:var(--mut);font-size:13px}
+#docQ{width:100%;margin:0 0 8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:15px;background:light-dark(#fff,rgba(0,0,0,.2))}
 .mytp{display:flex;flex-direction:column;gap:4px;align-items:stretch}.mytp>.cb{align-self:center}
 .dl{list-style:none;margin:0;padding:0}
 .dl li{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -303,7 +306,8 @@ math-field{display:block;width:100%;font-size:22px;border:1px solid var(--line);
 .dlib button{border:1px solid var(--gb);background:light-dark(#fff,rgba(255,255,255,.08));border-radius:12px;padding:4px 2px 2px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink)}
 .dlib button:hover{border-color:#8ab4f8}
 .dlib svg{width:100%;height:42px}
-#dprops input.dpos,#dprops input.dsymt{flex:none;min-width:3em;padding:4px 6px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:light-dark(#fff,rgba(0,0,0,.25))}
+#dprops input.dpos,#dprops input.dsymt,#dprops input.dlab,#dprops .pl-e,#dprops .pl-l{flex:none;min-width:3em;padding:4px 6px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:light-dark(#fff,rgba(0,0,0,.25))}
+.plx{display:flex;flex-direction:column;gap:6px;width:100%}.plh{font-size:12.5px;color:var(--mut);line-height:1.5}.plh code{background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.1));padding:0 4px;border-radius:4px;font-size:12px}.plr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#dprops .pl-e{flex:1 1 14em;font-family:ui-monospace,Menlo,monospace}#dprops .pl-e.bad{border-color:#d93025;background:#fff4f3}#dprops .pl-r{width:4.2em}
 .mysym{position:relative;display:flex}.mysym>button:first-child{flex:1}.dlib .myx{position:absolute;top:2px;right:2px;width:20px;height:20px;padding:0;border-radius:50%;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center}
 .dstage{flex:1;overflow:auto;border-radius:18px;background:light-dark(rgba(20,30,60,.06),rgba(0,0,0,.3));display:flex;align-items:center;justify-content:center;padding:12px}
 #dsvg{background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.15);touch-action:none;flex:none;border-radius:2px;user-select:none;-webkit-user-select:none}

@@ -1,0 +1,24 @@
+{
+ "name": "doctex 線上 LaTeX 文書編輯器",
+ "short_name": "doctex",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#eef2fb",
+ "theme_color": "#1f7ae0",
+ "lang": "zh-Hant-TW",
+ "description": "像 Word 一樣編輯、底層是 LaTeX 的免費講義與考卷編輯器",
+ "icons": [
+  {
+   "src": "assets/logo-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/logo-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

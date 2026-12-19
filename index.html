@@ -24,6 +24,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/logo-32.png">
 <link rel="icon" type="image/png" sizes="180x180" href="assets/logo-180.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="doctex：在瀏覽器裡運作的文書編輯器，操作方式像網頁版文件軟體，介面是半透明的液態玻璃風格：浮在彩色背景上的工具列與白色 A4 紙張。可直接在紙上打字、插入公式、化學式、選擇題、填空、表格、圖片、重點框，內建繪圖工具與理化元件庫（電路、斜面、透鏡、燒杯），可上傳自己的字型，底層即時產生 LaTeX 與 TikZ 原始碼並下載成 XeLaTeX 專案。資料只存在使用者自己的瀏覽器。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" crossorigin="anonymous" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;700&display=swap">
@@ -124,6 +125,7 @@
     <button class="tbb" data-act="add" data-t="sq" title="插入非選題">非選題</button>
     <button class="tbb" data-act="add" data-t="tf" title="插入是非題">是非</button>
     <button class="tbb" data-act="add" data-t="grp" title="插入題組">題組</button>
+    <button class="tbb" data-act="add" data-t="grid" title="插入生字格、注音格、稿紙、英文四線等練習格">練習格</button>
     <button class="tbb" data-act="sf" title="在游標位置插入選填格（自動編號 ⑫⑬…）">選填格</button>
     <button class="tbb" data-act="add" data-t="tbl" title="插入表格" aria-label="插入表格"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zm2 2v3h6V6zm8 0v3h6V6zM5 11v3h6v-3zm8 0v3h6v-3zM5 16v2h6v-2zm8 0v2h6v-2z"/></svg></button>
     <button class="tbb" data-act="img" title="插入圖片" aria-label="插入圖片"><svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z"/></svg></button>
@@ -160,6 +162,7 @@
   <button class="mi" data-act="open">我的文件…</button>
   <button class="mi" data-act="saveas">建立副本</button>
   <button class="mi" data-act="savetpl">把這份文件存成我的範本</button>
+  <button class="mi" data-act="vers">版本紀錄…</button>
   <div class="mhr"></div>
   <button class="mi" data-act="zip">下載 LaTeX 專案（.zip）</button>
   <button class="mi" data-act="copy">複製 LaTeX 原始碼</button>
@@ -171,11 +174,16 @@
   <button class="mi" data-act="json">匯出完整備份（.json）</button>
   <button class="mi" data-act="import">匯入備份（.json）…</button>
   <button class="mi" data-act="itex">匯入 LaTeX（.tex／.zip）接著編輯…</button>
+  <div class="mhr"></div>
+  <button class="mi" data-act="bkall">整包備份（全部文件、範本、字型、元件）…</button>
+  <button class="mi" data-act="rsall">從整包備份還原…</button>
+  <button class="mi" data-act="install" id="miInstall" hidden>安裝成 App（可離線使用）</button>
 </div>
 <div class="menu glass" id="m-edit">
   <button class="mi" data-act="undo">復原<kbd>Ctrl+Z</kbd></button>
   <button class="mi" data-act="redo">取消復原<kbd>Ctrl+Y</kbd></button>
   <button class="mi" data-act="find">尋找與取代<kbd>Ctrl+F</kbd></button>
+  <button class="mi" data-act="stats">字數統計<kbd>Ctrl+Shift+C</kbd></button>
   <div class="mhr"></div>
   <button class="mi" data-act="up">區塊上移<kbd>Alt+↑</kbd></button>
   <button class="mi" data-act="down">區塊下移<kbd>Alt+↓</kbd></button>
@@ -213,6 +221,7 @@
   <button class="mi" data-act="add" data-t="grp">題組（自動標「回答第 X～Y 題」）</button>
   <button class="mi" data-act="sf">選填格 ⑫</button>
   <button class="mi" data-act="add" data-t="akt">答案表（自動整理選擇題答案）</button>
+  <button class="mi" data-act="add" data-t="grid">練習格（生字、注音、稿紙、英文四線…）</button>
   <div class="mhr"></div>
   <button class="mi" data-act="add" data-t="tbl">表格</button>
   <button class="mi" data-act="img">圖片…</button>
@@ -392,11 +401,24 @@
 
 <div class="ov" id="ov-open"><div class="dlg glass" role="dialog" aria-label="我的文件">
   <h2>我的文件</h2>
-  <p class="hint">文件只存在這個瀏覽器裡。換電腦或清除瀏覽器資料前，請用「檔案 → 匯出完整備份」。</p>
+  <p class="hint">文件只存在這個瀏覽器裡。換電腦或清除瀏覽器資料前，請用「檔案 → 整包備份」。</p>
+  <input type="search" id="docQ" placeholder="搜尋文件名稱或內容" aria-label="搜尋文件">
   <ul class="dl" id="docList"></ul>
   <div class="acts"><button class="gbtn" data-act="new">新文件</button><button class="gbtn" data-close>關閉</button></div>
 </div></div>
 
+<div class="ov" id="ov-vers"><div class="dlg glass" role="dialog" aria-label="版本紀錄">
+  <h2>版本紀錄</h2>
+  <p class="hint">編輯時每 10 分鐘自動保存一個版本，每份文件保留最近 40 個。還原前會先把目前的內容也存成一個版本，不怕按錯。</p>
+  <ul class="dl" id="verList"></ul>
+  <div class="acts"><button class="gbtn" data-act="vernow">現在存一個版本</button><button class="gbtn" data-close>關閉</button></div>
+</div></div>
+<div class="ov" id="ov-stats"><div class="dlg glass" role="dialog" aria-label="字數統計">
+  <h2>字數統計</h2>
+  <div class="stg" id="statBox"></div>
+  <p class="hint" id="storeInfo"></p>
+  <div class="acts"><button class="gbtn" data-close>關閉</button></div>
+</div></div>
 <div class="ov" id="ov-help"><div class="dlg glass" role="dialog" aria-label="說明">
   <h2>說明</h2>
   <h3>快捷鍵</h3>
@@ -441,6 +463,13 @@
     <button class="dt" data-tool="rect" title="矩形（R）"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>矩形</button>
     <button class="dt" data-tool="ell" title="圓形、橢圓（O）"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="7"/></svg>圓形</button>
     <button class="dt" data-tool="text" title="文字（T）"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
+    <button class="dt" data-tool="poly" title="多邊形：逐點點擊，點回第一點封閉；點兩下結束成折線"><svg viewBox="0 0 24 24"><path d="M4 18 8 5l12 3-3 11z"/></svg>多邊形</button>
+    <button class="dt" data-tool="rpoly" title="正多邊形：從中心拖到頂點"><svg viewBox="0 0 24 24"><path d="M12 3l8.5 6.2-3.3 10H6.8L3.5 9.2z"/></svg>正多邊形</button>
+    <button class="dt" data-tool="pt" title="點：點一下放一個有名字的點（A、B、C…）"><svg viewBox="0 0 24 24"><circle cx="9" cy="15" r="2.5" fill="currentColor"/><path d="M14 9h6M17 6v6"/></svg>點</button>
+    <button class="dt" data-tool="ang" title="角度：依序點「邊上一點 → 頂點 → 另一邊上一點」"><svg viewBox="0 0 24 24"><path d="M4 19h16M4 19 15 6M10 19a6 6 0 0 0-2-4.6"/></svg>角度</button>
+    <button class="dt" data-tool="tick" title="等長、平行記號：沿著線段拖曳"><svg viewBox="0 0 24 24"><path d="M3 12h18M10 8v8M14 8v8"/></svg>等長記號</button>
+    <button class="dt" data-tool="dim" title="長度標示：從一端拖到另一端"><svg viewBox="0 0 24 24"><path d="M4 16h16M4 13v6M20 13v6M7 16l-3 0M17 16h3M9 9h6"/></svg>長度標示</button>
+    <button class="dt" data-tool="plot" title="函數圖形：輸入算式自動畫圖"><svg viewBox="0 0 24 24"><path d="M3 20h18M4 21V3M5 17c4-12 9-12 14 0"/></svg>函數圖</button>
     <button class="dt" data-tool="pen" title="手繪（P）"><svg viewBox="0 0 24 24"><path d="M3 17c3-6 5 2 8-4s5 3 10-5"/></svg>手繪</button>
     <button class="dt" id="dlibBtn" title="理化元件庫"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>元件庫</button>
   </div>
@@ -453,6 +482,7 @@
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
 <input type="file" id="docxIn" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
 <input type="file" id="texIn" accept=".tex,.zip,application/zip,text/x-tex" hidden>
+<input type="file" id="bkIn" accept=".zip,application/zip" hidden>
 <input type="file" id="auxIn" accept="image/png,image/jpeg" hidden>
 <div class="toast" id="toast" role="status"></div>
 
